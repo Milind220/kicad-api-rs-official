@@ -8,3 +8,7 @@ edition = "2021"
 [dependencies]
 nng = "1.0.1"
 protobuf = "3.3.0"
+
+[build-dependencies]
+protobuf-codegen = "3.3.0"
+walkdir = "2.4.0"
