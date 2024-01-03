@@ -1,14 +1,23 @@
-pub fn add(left: usize, right: usize) -> usize {
-    left + right
+use protobuf::MessageField;
+use protobuf::well_known_types::any::Any;
+
+use protos::envelope::*;
+use protos::base_commands::*;
+
+mod protos;
+
+fn get_version() -> Result<String, protobuf::Error> {
+    let mut a = ApiRequest::new();
+    let r = GetVersion::new();
+
+    a.message = MessageField::some(Any::pack(&r)?);
+    
+    Ok("".to_string())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
+#[test]
+fn test_get_version() {
+    let version = get_version().unwrap();
+    println!("Version: {}", version);
+    assert!(version.len() > 0);
 }
