@@ -25,11 +25,9 @@ fn main() {
         }
     }
 
-    dbg!(&protos);
-
     protobuf_codegen::Codegen::new()
         .protoc()
-        .includes(&["kicad/api/proto"])
+        .include(Path::new("kicad/api/proto"))
         .inputs(&protos)
         .cargo_out_dir("proto")
         .run_from_script();
