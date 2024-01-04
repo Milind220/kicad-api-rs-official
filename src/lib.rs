@@ -1,23 +1,94 @@
-use protobuf::MessageField;
+use std::fmt::Display;
+use nng::{Protocol, Socket};
+
+use protobuf::{Message, MessageField, EnumFull};
 use protobuf::well_known_types::any::Any;
+
+#[macro_use] extern crate quick_error;
 
 use protos::envelope::*;
 use protos::base_commands::*;
 
 mod protos;
 
-fn get_version() -> Result<String, protobuf::Error> {
-    let mut a = ApiRequest::new();
-    let r = GetVersion::new();
-
-    a.message = MessageField::some(Any::pack(&r)?);
-    
-    Ok("".to_string())
+quick_error! {
+    #[derive(Debug)]
+    pub enum KiCadError {
+        ConnectionFailed(err: nng::Error) {
+            display("could not connect to KiCad: {}", err)
+            from()
+            from(e: (nng::Message, nng::Error)) -> (e.1)
+        }
+        ProtocolError(err: protobuf::Error) {
+            display("could not decode message: {}", err)
+            from()
+        }
+        ApiError(msg: String) {
+            from()
+        }
+    }
 }
 
-#[test]
-fn test_get_version() {
-    let version = get_version().unwrap();
-    println!("Version: {}", version);
-    assert!(version.len() > 0);
+type KiCadResult<T> = Result<T, KiCadError>;
+
+/// Represents a connection to KiCad and its top-level API calls.
+#[derive(Debug)]
+pub struct KiCad {
+    socket: Box<Socket>
+}
+
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct KiCadVersion {
+    pub major: u32,
+    pub minor: u32,
+    pub patch: u32,
+    pub full: String
+}
+
+impl KiCadVersion {
+    pub fn new(major: u32,
+               minor: u32,
+               patch: u32,
+               full: String) -> KiCadVersion {
+        KiCadVersion { major, minor, patch, full }
+    }
+}
+
+impl Display for KiCadVersion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.full)
+    }
+}
+
+impl KiCad {
+    pub fn new() -> KiCadResult<KiCad> {
+        let socket = Socket::new(Protocol::Req0)?;
+        socket.dial("ipc:///tmp/kicad.sock")?;
+
+        Ok(KiCad { socket: Box::new(socket) })
+    }
+
+    pub fn get_version(&self) -> KiCadResult<String> {
+        let mut req = ApiRequest::new();
+
+        req.message = MessageField::some(Any::pack(&GetVersion::new()).unwrap());
+
+        self.socket.send(req.write_to_bytes()?.as_slice())?;
+
+        let rep = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
+
+        match rep.status.enum_value_or_default() {
+            ApiStatus::AS_OK => (),
+            not_ok => return Err(
+                KiCadError::ApiError(format!("KiCad API returned error {}",
+                                             not_ok.descriptor().name())))
+        }
+
+        let message = Any::unpack::<GetVersionResponse>(rep.message.get_or_default())?;
+
+        match message {
+            Some(r) => Ok(r.version.full_version.clone()),
+            None => Err(KiCadError::ApiError(String::from("KiCad API returned an empty reply")))
+        }
+    }
 }

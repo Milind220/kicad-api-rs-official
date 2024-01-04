@@ -5,14 +5,11 @@ of [KiCad](https://kicad.org).  This library is built against the official
 KiCad IPC API.
 
 ```rust
-use kicad::{connection};
+use kicad::KiCad;
 
 fn main() {
-    let c = kicad::connection::new()
-        .connect()
-        .expect("KiCad not running!");
-
-    // todo
+    let k = KiCad::new().expect("KiCad not running!");
+    println!("Connected to KiCad {}", k.get_version().unwrap());
 }
 ```
 
