@@ -2,4 +2,3 @@
 	path = kicad
 	url = https://gitlab.com/craftyjon/kicad.git/
 	branch = ipc-api
-	shallow = true

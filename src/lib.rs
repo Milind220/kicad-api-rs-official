@@ -1,7 +1,7 @@
 use std::fmt::Display;
 use nng::{Protocol, Socket};
 
-use protobuf::{Message, MessageField, EnumFull};
+use protobuf::{Message, MessageField};
 use protobuf::well_known_types::any::Any;
 
 #[macro_use] extern crate quick_error;
@@ -77,11 +77,11 @@ impl KiCad {
 
         let rep = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
 
-        match rep.status.enum_value_or_default() {
+        match rep.error.status.enum_value_or_default() {
             ApiStatus::AS_OK => (),
-            not_ok => return Err(
-                KiCadError::ApiError(format!("KiCad API returned error {}",
-                                             not_ok.descriptor().name())))
+            _ => return Err(
+                KiCadError::ApiError(format!("KiCad API returned error: {}",
+                                             rep.error.error_message)))
         }
 
         let message = Any::unpack::<GetVersionResponse>(rep.message.get_or_default())?;
