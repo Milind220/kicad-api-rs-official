@@ -8,6 +8,8 @@ use protobuf::well_known_types::any::Any;
 
 use protos::envelope::*;
 use protos::base_commands::*;
+use protos::base_types::*;
+use protos::editor_commands::*;
 
 mod protos;
 
@@ -88,6 +90,32 @@ impl KiCad {
 
         match message {
             Some(r) => Ok(r.version.full_version.clone()),
+            None => Err(KiCadError::ApiError(String::from("KiCad API returned an empty reply")))
+        }
+    }
+
+    pub fn get_open_documents(&self) -> KiCadResult<Vec<DocumentSpecifier>> {
+        let mut req = ApiRequest::new();
+
+        req.message = MessageField::some(Any::pack(&GetOpenDocuments::new()).unwrap());
+
+        self.socket.send(req.write_to_bytes()?.as_slice())?;
+
+        let rep = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
+
+        match rep.error.status.enum_value_or_default() {
+            ApiStatus::AS_OK => (),
+            _ => return Err(
+                KiCadError::ApiError(format!("KiCad API returned error: {}",
+                                             rep.error.error_message)))
+        }
+
+        let message = Any::unpack::<GetOpenDocumentsResponse>(rep.message.get_or_default())?;
+
+        match message {
+            Some(r) => {
+                Ok(r.documents)
+            },
             None => Err(KiCadError::ApiError(String::from("KiCad API returned an empty reply")))
         }
     }
