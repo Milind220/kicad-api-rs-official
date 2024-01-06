@@ -1,4 +1,4 @@
-use kicad::{KiCad, KiCadError};
+use kicad::KiCad;
 
 fn main() {
     let k = KiCad::new().expect("KiCad not running!");

@@ -1,7 +1,7 @@
 use std::fmt::Display;
 use nng::{Protocol, Socket};
 
-use protobuf::{Message, MessageField};
+use protobuf::{Message, MessageField, EnumOrUnknown};
 use protobuf::well_known_types::any::Any;
 
 #[macro_use] extern crate quick_error;
@@ -97,7 +97,9 @@ impl KiCad {
     pub fn get_open_documents(&self) -> KiCadResult<Vec<DocumentSpecifier>> {
         let mut req = ApiRequest::new();
 
-        req.message = MessageField::some(Any::pack(&GetOpenDocuments::new()).unwrap());
+        let mut message = GetOpenDocuments::new();
+        message.type_ = EnumOrUnknown::from(DocumentType::DOCTYPE_PCB);
+        req.message = MessageField::some(Any::pack(&message).unwrap());
 
         self.socket.send(req.write_to_bytes()?.as_slice())?;
 
