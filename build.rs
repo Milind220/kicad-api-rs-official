@@ -3,8 +3,7 @@ use walkdir::{DirEntry, WalkDir};
 
 fn main() {
     assert!(Path::new("kicad/api/proto").try_exists().unwrap_or(false),
-            "KiCad API protobuf definitions not found. \
- Make sure the kicad submodule is initialized!");
+            "KiCad API protobuf definitions not found. Make sure the submodule is initialized!");
 
     println!("cargo:rerun-if-changed=kicad/api/proto");
 
