@@ -1,0 +1,98 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright (C) 2024 KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/*
+ * Commands and responses related to manipulating objects from a loaded board
+ */
+
+syntax = "proto3";
+
+package kiapi.board.commands;
+
+import "google/protobuf/field_mask.proto";
+import "common/types/base_types.proto";
+import "board/types/track.proto";
+import "board/types/board.proto";
+
+/*
+ * Retrieves information about the PCB document that is currently open in the PCB editor
+ */
+message GetBoard
+{
+}
+
+message GetBoardResponse
+{
+  kiapi.common.types.CommandStatus status = 1;
+
+  kiapi.board.types.Board board = 2;
+}
+
+/*
+ * Retrieves all tracks, arc tracks, and vias
+ */
+message GetTracks
+{
+  // Reserved for future field to specify which board is being queried
+  reserved 1;
+
+  // Unimplemented: field mask for returned tracks
+  google.protobuf.FieldMask field_mask = 2;
+}
+
+message TracksResponse
+{
+  kiapi.common.types.CommandStatus status = 1;
+
+  repeated kiapi.board.types.Track tracks = 2;
+}
+
+/*
+ * Retrieves a track (or arc, or via) by KIID
+ */
+message GetTrack
+{
+  kiapi.common.types.KIID id = 1;
+
+  google.protobuf.FieldMask field_mask = 2;
+}
+
+/*
+ * Creates a new track (or arc, or via)
+ * Returns a TRACK_RESPONSE containing the created item
+ */
+message CreateTrack
+{
+  kiapi.board.types.Track track = 1;
+
+  google.protobuf.FieldMask field_mask = 2;
+}
+
+/*
+ * Updates an existing track (or arc, or via) identified by the given KIID
+ * Returns a TRACK_RESPONSE containing the updated item
+ */
+message UpdateTrack
+{
+  kiapi.common.types.KIID id = 1;
+
+  kiapi.board.types.Track track = 2;
+
+  google.protobuf.FieldMask field_mask = 3;
+}

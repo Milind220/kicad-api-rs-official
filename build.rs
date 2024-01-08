@@ -25,13 +25,10 @@ struct EnumDefinition {
 }
 
 fn main() {
-    assert!(Path::new("kicad/api/proto").try_exists().unwrap_or(false),
-            "KiCad API protobuf definitions not found. Make sure the submodule is initialized!");
-
-    println!("cargo:rerun-if-changed=kicad/api/proto");
+    println!("cargo:rerun-if-changed=api/proto");
 
     let mut protos: Vec<PathBuf> = vec![];
-    let walker = WalkDir::new("kicad/api/proto").into_iter();
+    let walker = WalkDir::new("api/proto").into_iter();
 
     fn is_proto(e: &DirEntry) -> bool {
         e.file_name()
@@ -49,13 +46,13 @@ fn main() {
 
     protobuf_codegen::Codegen::new()
         .protoc()
-        .include(Path::new("kicad/api/proto"))
+        .include(Path::new("api/proto"))
         .inputs(&protos)
         .cargo_out_dir("proto")
         .run_from_script();
 
-    println!("cargo:rerun-if-changed=build_input/enums.json");
-    let json_path = Path::new("build_input/enums.json");
+    println!("cargo:rerun-if-changed=api/enums/enums.json");
+    let json_path = Path::new("api/enums/enums.json");
     let json_file = fs::File::open(json_path).unwrap();
     let reader = BufReader::new(json_file);
     let enums: Vec<EnumDefinition> = serde_json::from_reader(reader).unwrap();

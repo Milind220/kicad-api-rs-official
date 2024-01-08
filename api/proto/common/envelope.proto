@@ -1,0 +1,76 @@
+/*
+ * This program source code file is part of KiCad, a free EDA CAD application.
+ *
+ * Copyright (C) 2024 KiCad Developers, see AUTHORS.txt for contributors.
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation, either version 3 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+syntax = "proto3";
+
+package kiapi.common;
+
+import "google/protobuf/any.proto";
+
+enum ApiStatus
+{
+  AS_UNKNOWN      = 0;
+  AS_OK           = 1;   // Request succeeded
+  AS_TIMEOUT      = 2;   // Request timed out
+  AS_BAD_REQUEST  = 3;   // The request had invalid parameters or otherwise was illegal
+  AS_NOT_READY    = 4;   // KiCad was not (yet) in a state where it could handle API requests
+  AS_UNHANDLED    = 5;   // The request was not handled by KiCad
+}
+
+/*
+ * For future expansion: any header fields that should be sent with a request
+ */
+message ApiRequestHeader
+{
+}
+
+/*
+ * The top-level envelope container for an API request (message from a client to the KiCad API server)
+ */
+message ApiRequest
+{
+  ApiRequestHeader header = 1;
+
+  google.protobuf.Any message = 2;
+}
+
+/*
+ * For future expansion: any header fields that should be sent with a response
+ */
+message ApiResponseHeader
+{
+}
+
+message ApiResponse
+{
+  ApiResponseHeader header = 1;
+
+  ApiError error = 2;
+
+  google.protobuf.Any message = 3;
+}
+
+message ApiError
+{
+  /// A code describing the category of error (or AS_OK if no error)
+  ApiStatus status = 1;
+
+  /// A human-readable description of the error, if any
+  string error_message = 2;
+}
