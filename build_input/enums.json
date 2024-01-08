@@ -1,0 +1,697 @@
+[
+    {
+        "type": "PCB_LAYER_ID",
+        "values": [
+            {
+                "key": "UNSELECTED_LAYER",
+                "value": -2
+            },
+            {
+                "key": "UNDEFINED_LAYER",
+                "value": -1
+            },
+            {
+                "key": "F_Cu",
+                "value": 0
+            },
+            {
+                "key": "In1_Cu",
+                "value": 1
+            },
+            {
+                "key": "In2_Cu",
+                "value": 2
+            },
+            {
+                "key": "In3_Cu",
+                "value": 3
+            },
+            {
+                "key": "In4_Cu",
+                "value": 4
+            },
+            {
+                "key": "In5_Cu",
+                "value": 5
+            },
+            {
+                "key": "In6_Cu",
+                "value": 6
+            },
+            {
+                "key": "In7_Cu",
+                "value": 7
+            },
+            {
+                "key": "In8_Cu",
+                "value": 8
+            },
+            {
+                "key": "In9_Cu",
+                "value": 9
+            },
+            {
+                "key": "In10_Cu",
+                "value": 10
+            },
+            {
+                "key": "In11_Cu",
+                "value": 11
+            },
+            {
+                "key": "In12_Cu",
+                "value": 12
+            },
+            {
+                "key": "In13_Cu",
+                "value": 13
+            },
+            {
+                "key": "In14_Cu",
+                "value": 14
+            },
+            {
+                "key": "In15_Cu",
+                "value": 15
+            },
+            {
+                "key": "In16_Cu",
+                "value": 16
+            },
+            {
+                "key": "In17_Cu",
+                "value": 17
+            },
+            {
+                "key": "In18_Cu",
+                "value": 18
+            },
+            {
+                "key": "In19_Cu",
+                "value": 19
+            },
+            {
+                "key": "In20_Cu",
+                "value": 20
+            },
+            {
+                "key": "In21_Cu",
+                "value": 21
+            },
+            {
+                "key": "In22_Cu",
+                "value": 22
+            },
+            {
+                "key": "In23_Cu",
+                "value": 23
+            },
+            {
+                "key": "In24_Cu",
+                "value": 24
+            },
+            {
+                "key": "In25_Cu",
+                "value": 25
+            },
+            {
+                "key": "In26_Cu",
+                "value": 26
+            },
+            {
+                "key": "In27_Cu",
+                "value": 27
+            },
+            {
+                "key": "In28_Cu",
+                "value": 28
+            },
+            {
+                "key": "In29_Cu",
+                "value": 29
+            },
+            {
+                "key": "In30_Cu",
+                "value": 30
+            },
+            {
+                "key": "B_Cu",
+                "value": 31
+            },
+            {
+                "key": "B_Adhes",
+                "value": 32
+            },
+            {
+                "key": "F_Adhes",
+                "value": 33
+            },
+            {
+                "key": "B_Paste",
+                "value": 34
+            },
+            {
+                "key": "F_Paste",
+                "value": 35
+            },
+            {
+                "key": "B_SilkS",
+                "value": 36
+            },
+            {
+                "key": "F_SilkS",
+                "value": 37
+            },
+            {
+                "key": "B_Mask",
+                "value": 38
+            },
+            {
+                "key": "F_Mask",
+                "value": 39
+            },
+            {
+                "key": "Dwgs_User",
+                "value": 40
+            },
+            {
+                "key": "Cmts_User",
+                "value": 41
+            },
+            {
+                "key": "Eco1_User",
+                "value": 42
+            },
+            {
+                "key": "Eco2_User",
+                "value": 43
+            },
+            {
+                "key": "Edge_Cuts",
+                "value": 44
+            },
+            {
+                "key": "Margin",
+                "value": 45
+            },
+            {
+                "key": "B_CrtYd",
+                "value": 46
+            },
+            {
+                "key": "F_CrtYd",
+                "value": 47
+            },
+            {
+                "key": "B_Fab",
+                "value": 48
+            },
+            {
+                "key": "F_Fab",
+                "value": 49
+            },
+            {
+                "key": "User_1",
+                "value": 50
+            },
+            {
+                "key": "User_2",
+                "value": 51
+            },
+            {
+                "key": "User_3",
+                "value": 52
+            },
+            {
+                "key": "User_4",
+                "value": 53
+            },
+            {
+                "key": "User_5",
+                "value": 54
+            },
+            {
+                "key": "User_6",
+                "value": 55
+            },
+            {
+                "key": "User_7",
+                "value": 56
+            },
+            {
+                "key": "User_8",
+                "value": 57
+            },
+            {
+                "key": "User_9",
+                "value": 58
+            },
+            {
+                "key": "Rescue",
+                "value": 59
+            },
+            {
+                "key": "PCB_LAYER_ID_COUNT",
+                "value": 60
+            }
+        ]
+    },
+    {
+        "type": "SHAPE_T",
+        "values": [
+            {
+                "key": "SEGMENT",
+                "value": 0
+            },
+            {
+                "key": "RECTANGLE",
+                "value": 1
+            },
+            {
+                "key": "ARC",
+                "value": 2
+            },
+            {
+                "key": "CIRCLE",
+                "value": 3
+            },
+            {
+                "key": "POLY",
+                "value": 4
+            },
+            {
+                "key": "BEZIER",
+                "value": 5
+            }
+        ]
+    },
+    {
+        "type": "KICAD_T",
+        "values": [
+            {
+                "key": "NOT_USED",
+                "value": -1
+            },
+            {
+                "key": "TYPE_NOT_INIT",
+                "value": 0
+            },
+            {
+                "key": "PCB_T",
+                "value": 1
+            },
+            {
+                "key": "SCREEN_T",
+                "value": 2
+            },
+            {
+                "key": "PCB_FOOTPRINT_T",
+                "value": 3
+            },
+            {
+                "key": "PCB_PAD_T",
+                "value": 4
+            },
+            {
+                "key": "PCB_SHAPE_T",
+                "value": 5
+            },
+            {
+                "key": "PCB_REFERENCE_IMAGE_T",
+                "value": 6
+            },
+            {
+                "key": "PCB_FIELD_T",
+                "value": 7
+            },
+            {
+                "key": "PCB_GENERATOR_T",
+                "value": 8
+            },
+            {
+                "key": "PCB_TEXT_T",
+                "value": 9
+            },
+            {
+                "key": "PCB_TEXTBOX_T",
+                "value": 10
+            },
+            {
+                "key": "PCB_TRACE_T",
+                "value": 11
+            },
+            {
+                "key": "PCB_VIA_T",
+                "value": 12
+            },
+            {
+                "key": "PCB_ARC_T",
+                "value": 13
+            },
+            {
+                "key": "PCB_MARKER_T",
+                "value": 14
+            },
+            {
+                "key": "PCB_DIMENSION_T",
+                "value": 15
+            },
+            {
+                "key": "PCB_DIM_ALIGNED_T",
+                "value": 16
+            },
+            {
+                "key": "PCB_DIM_LEADER_T",
+                "value": 17
+            },
+            {
+                "key": "PCB_DIM_CENTER_T",
+                "value": 18
+            },
+            {
+                "key": "PCB_DIM_RADIAL_T",
+                "value": 19
+            },
+            {
+                "key": "PCB_DIM_ORTHOGONAL_T",
+                "value": 20
+            },
+            {
+                "key": "PCB_TARGET_T",
+                "value": 21
+            },
+            {
+                "key": "PCB_ZONE_T",
+                "value": 22
+            },
+            {
+                "key": "PCB_ITEM_LIST_T",
+                "value": 23
+            },
+            {
+                "key": "PCB_NETINFO_T",
+                "value": 24
+            },
+            {
+                "key": "PCB_GROUP_T",
+                "value": 25
+            },
+            {
+                "key": "PCB_FIELD_LOCATE_REFERENCE_T",
+                "value": 26
+            },
+            {
+                "key": "PCB_FIELD_LOCATE_VALUE_T",
+                "value": 27
+            },
+            {
+                "key": "PCB_FIELD_LOCATE_FOOTPRINT_T",
+                "value": 28
+            },
+            {
+                "key": "PCB_FIELD_LOCATE_DATASHEET_T",
+                "value": 29
+            },
+            {
+                "key": "PCB_LOCATE_STDVIA_T",
+                "value": 30
+            },
+            {
+                "key": "PCB_LOCATE_UVIA_T",
+                "value": 31
+            },
+            {
+                "key": "PCB_LOCATE_BBVIA_T",
+                "value": 32
+            },
+            {
+                "key": "PCB_LOCATE_TEXT_T",
+                "value": 33
+            },
+            {
+                "key": "PCB_LOCATE_HOLE_T",
+                "value": 34
+            },
+            {
+                "key": "PCB_LOCATE_PTH_T",
+                "value": 35
+            },
+            {
+                "key": "PCB_LOCATE_NPTH_T",
+                "value": 36
+            },
+            {
+                "key": "PCB_LOCATE_BOARD_EDGE_T",
+                "value": 37
+            },
+            {
+                "key": "PCB_SHAPE_LOCATE_SEGMENT_T",
+                "value": 38
+            },
+            {
+                "key": "PCB_SHAPE_LOCATE_RECT_T",
+                "value": 39
+            },
+            {
+                "key": "PCB_SHAPE_LOCATE_CIRCLE_T",
+                "value": 40
+            },
+            {
+                "key": "PCB_SHAPE_LOCATE_ARC_T",
+                "value": 41
+            },
+            {
+                "key": "PCB_SHAPE_LOCATE_POLY_T",
+                "value": 42
+            },
+            {
+                "key": "PCB_SHAPE_LOCATE_BEZIER_T",
+                "value": 43
+            },
+            {
+                "key": "SCH_MARKER_T",
+                "value": 44
+            },
+            {
+                "key": "SCH_JUNCTION_T",
+                "value": 45
+            },
+            {
+                "key": "SCH_NO_CONNECT_T",
+                "value": 46
+            },
+            {
+                "key": "SCH_BUS_WIRE_ENTRY_T",
+                "value": 47
+            },
+            {
+                "key": "SCH_BUS_BUS_ENTRY_T",
+                "value": 48
+            },
+            {
+                "key": "SCH_LINE_T",
+                "value": 49
+            },
+            {
+                "key": "SCH_SHAPE_T",
+                "value": 50
+            },
+            {
+                "key": "SCH_BITMAP_T",
+                "value": 51
+            },
+            {
+                "key": "SCH_TEXTBOX_T",
+                "value": 52
+            },
+            {
+                "key": "SCH_TEXT_T",
+                "value": 53
+            },
+            {
+                "key": "SCH_LABEL_T",
+                "value": 54
+            },
+            {
+                "key": "SCH_GLOBAL_LABEL_T",
+                "value": 55
+            },
+            {
+                "key": "SCH_HIER_LABEL_T",
+                "value": 56
+            },
+            {
+                "key": "SCH_DIRECTIVE_LABEL_T",
+                "value": 57
+            },
+            {
+                "key": "SCH_FIELD_T",
+                "value": 58
+            },
+            {
+                "key": "SCH_SYMBOL_T",
+                "value": 59
+            },
+            {
+                "key": "SCH_SHEET_PIN_T",
+                "value": 60
+            },
+            {
+                "key": "SCH_SHEET_T",
+                "value": 61
+            },
+            {
+                "key": "SCH_PIN_T",
+                "value": 62
+            },
+            {
+                "key": "SCH_FIELD_LOCATE_REFERENCE_T",
+                "value": 63
+            },
+            {
+                "key": "SCH_FIELD_LOCATE_VALUE_T",
+                "value": 64
+            },
+            {
+                "key": "SCH_FIELD_LOCATE_FOOTPRINT_T",
+                "value": 65
+            },
+            {
+                "key": "SCH_FIELD_LOCATE_DATASHEET_T",
+                "value": 66
+            },
+            {
+                "key": "SCH_ITEM_LOCATE_WIRE_T",
+                "value": 67
+            },
+            {
+                "key": "SCH_ITEM_LOCATE_BUS_T",
+                "value": 68
+            },
+            {
+                "key": "SCH_ITEM_LOCATE_GRAPHIC_LINE_T",
+                "value": 69
+            },
+            {
+                "key": "SCH_LABEL_LOCATE_ANY_T",
+                "value": 70
+            },
+            {
+                "key": "SCH_LABEL_LOCATE_WIRE_T",
+                "value": 71
+            },
+            {
+                "key": "SCH_LABEL_LOCATE_BUS_T",
+                "value": 72
+            },
+            {
+                "key": "SCH_SYMBOL_LOCATE_POWER_T",
+                "value": 73
+            },
+            {
+                "key": "SCH_LOCATE_ANY_T",
+                "value": 74
+            },
+            {
+                "key": "SCH_SCREEN_T",
+                "value": 75
+            },
+            {
+                "key": "SCHEMATIC_T",
+                "value": 76
+            },
+            {
+                "key": "LIB_SYMBOL_T",
+                "value": 77
+            },
+            {
+                "key": "LIB_SHAPE_T",
+                "value": 78
+            },
+            {
+                "key": "LIB_TEXT_T",
+                "value": 79
+            },
+            {
+                "key": "LIB_TEXTBOX_T",
+                "value": 80
+            },
+            {
+                "key": "LIB_PIN_T",
+                "value": 81
+            },
+            {
+                "key": "LIB_FIELD_T",
+                "value": 82
+            },
+            {
+                "key": "GERBER_LAYOUT_T",
+                "value": 83
+            },
+            {
+                "key": "GERBER_DRAW_ITEM_T",
+                "value": 84
+            },
+            {
+                "key": "GERBER_IMAGE_T",
+                "value": 85
+            },
+            {
+                "key": "WSG_LINE_T",
+                "value": 86
+            },
+            {
+                "key": "WSG_RECT_T",
+                "value": 87
+            },
+            {
+                "key": "WSG_POLY_T",
+                "value": 88
+            },
+            {
+                "key": "WSG_TEXT_T",
+                "value": 89
+            },
+            {
+                "key": "WSG_BITMAP_T",
+                "value": 90
+            },
+            {
+                "key": "WSG_PAGE_T",
+                "value": 91
+            },
+            {
+                "key": "WS_PROXY_UNDO_ITEM_T",
+                "value": 92
+            },
+            {
+                "key": "WS_PROXY_UNDO_ITEM_PLUS_T",
+                "value": 93
+            },
+            {
+                "key": "SYMBOL_LIB_TABLE_T",
+                "value": 94
+            },
+            {
+                "key": "FP_LIB_TABLE_T",
+                "value": 95
+            },
+            {
+                "key": "SYMBOL_LIBS_T",
+                "value": 96
+            },
+            {
+                "key": "SEARCH_STACK_T",
+                "value": 97
+            },
+            {
+                "key": "S3D_CACHE_T",
+                "value": 98
+            },
+            {
+                "key": "MAX_STRUCT_TYPE_ID",
+                "value": 99
+            }
+        ]
+    }
+]
