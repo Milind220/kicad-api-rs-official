@@ -1,7 +1,7 @@
 use std::fmt::Display;
 use nng::{Protocol, Socket};
 
-use protobuf::{Message, MessageField, EnumOrUnknown};
+use protobuf::{Message, EnumOrUnknown};
 use protobuf::well_known_types::any::Any;
 
 #[macro_use] extern crate quick_error;
@@ -76,7 +76,7 @@ impl KiCad {
     pub fn get_version(&self) -> KiCadResult<String> {
         let mut req = ApiRequest::new();
 
-        req.message = MessageField::some(Any::pack(&GetVersion::new()).unwrap());
+        req.message = Some(Any::pack(&GetVersion::new()).unwrap()).into();
 
         self.socket.send(req.write_to_bytes()?.as_slice())?;
 
@@ -102,7 +102,7 @@ impl KiCad {
 
         let mut message = GetOpenDocuments::new();
         message.type_ = EnumOrUnknown::from(DocumentType::DOCTYPE_PCB);
-        req.message = MessageField::some(Any::pack(&message).unwrap());
+        req.message = Some(Any::pack(&message).unwrap()).into();
 
         self.socket.send(req.write_to_bytes()?.as_slice())?;
 
@@ -133,14 +133,14 @@ impl KiCad {
         let mut document = DocumentSpecifier::new();
         document.type_ = EnumOrUnknown::from(DocumentType::DOCTYPE_PCB);
         document.set_board_filename(String::from("untitled.kicad_pcb"));
-        header.document = MessageField::some(document);
-        message.header = MessageField::some(header);
+        header.document = Some(document).into();
+        message.header = Some(header).into();
 
         let mut itemtype = ItemType::new();
         itemtype.type_ = KICAD_T::PCB_TRACE_T as i32;
 
         message.types.push(itemtype);
-        req.message = MessageField::some(Any::pack(&message).unwrap());
+        req.message = Some(Any::pack(&message).unwrap()).into();
 
         self.socket.send(req.write_to_bytes()?.as_slice())?;
 
