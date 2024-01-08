@@ -95,8 +95,6 @@ fn main() {
         #( #tokens )*
     };
 
-    println!("{}", tokens.to_string());
-
     let generated = syn::parse2(tokens).unwrap();
     let formatted = prettyplease::unparse(&generated);
 

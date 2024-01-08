@@ -132,7 +132,7 @@ impl KiCad {
         let mut header = ItemHeader::new();
         let mut document = DocumentSpecifier::new();
         document.type_ = EnumOrUnknown::from(DocumentType::DOCTYPE_PCB);
-        document.set_board_filename(String::from("untitled.kicad_pcb"));
+        document.set_board_filename(String::from(""));
         header.document = Some(document).into();
         message.header = Some(header).into();
 
