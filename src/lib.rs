@@ -1,22 +1,22 @@
 use std::fmt::Display;
 use nng::{Protocol, Socket};
 use num_traits::float::Float;
-use protobuf::{Message, EnumOrUnknown};
+use protobuf::{Message, MessageFull, EnumOrUnknown};
 use protobuf::well_known_types::any::Any;
 
 #[macro_use] extern crate quick_error;
 
 mod protos;
 mod enums;
+mod board;
 
-use protos::envelope::*;
-use protos::base_commands::*;
-use protos::base_types::{
-    DocumentType, DocumentSpecifier,
-    ItemHeader, ItemType, ItemRequestStatus
-    };
-use protos::editor_commands::*;
-use enums::*;
+use crate::board::Board;
+use crate::protos::envelope::*;
+use crate::protos::base_commands::*;
+use crate::protos::base_types::DocumentSpecifier;
+use crate::protos::editor_commands::*;
+
+pub use crate::protos::base_types::DocumentType;
 
 quick_error! {
     #[derive(Debug)]
@@ -78,19 +78,6 @@ pub fn from_mm<F: Float>(x: F) -> Coord {
     (x * F::from(1_000_000).unwrap()).to_i64().unwrap()
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct Track(protos::track::Track);
-
-impl Track {
-    pub fn start(&self) -> (Coord, Coord) {
-        (self.0.start.x_nm, self.0.start.y_nm)
-    }
-
-    pub fn end(&self) -> (Coord, Coord) {
-        (self.0.end.x_nm, self.0.end.y_nm)
-    }
-}
-
 impl KiCad {
     pub fn new() -> KiCadResult<KiCad> {
         let socket = Socket::new(Protocol::Req0)?;
@@ -99,155 +86,50 @@ impl KiCad {
         Ok(KiCad { socket: Box::new(socket) })
     }
 
+    fn send_envelope(&self, req: ApiRequest) -> KiCadResult<ApiResponse> {
+        self.socket.send(req.write_to_bytes()?.as_slice())?;
+        let response = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
+        
+        match response.error.status.enum_value_or_default() {
+            ApiStatus::AS_OK => Ok(response),
+            _ => Err(KiCadError::ApiError(format!("KiCad API returned error: {}",
+                                          response.error.error_message)))
+        }
+    }
+
+    fn send_request<T: MessageFull, U: MessageFull>(&self, message: T) -> KiCadResult<U> {
+        let mut req = ApiRequest::new();
+        req.message = Some(Any::pack(&message)?).into();
+        let rep = self.send_envelope(req)?;
+        let message = Any::unpack::<U>(rep.message.get_or_default())?;
+        match message {
+            Some(message) => Ok(message),
+            None => Err(KiCadError::ApiError(format!("could not unpack {} from API response",
+                                             U::descriptor().name())))
+        }
+    }
+
     pub fn get_version(&self) -> KiCadResult<String> {
-        let mut req = ApiRequest::new();
-
-        req.message = Some(Any::pack(&GetVersion::new()).unwrap()).into();
-
-        self.socket.send(req.write_to_bytes()?.as_slice())?;
-
-        let rep = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
-
-        match rep.error.status.enum_value_or_default() {
-            ApiStatus::AS_OK => (),
-            _ => return Err(
-                KiCadError::ApiError(format!("KiCad API returned error: {}",
-                                             rep.error.error_message)))
-        }
-
-        let message = Any::unpack::<GetVersionResponse>(rep.message.get_or_default())?;
-
-        match message {
-            Some(r) => Ok(r.version.full_version.clone()),
-            None => Err(KiCadError::ApiError(String::from("KiCad API returned an empty reply")))
-        }
+        let reply: GetVersionResponse = self.send_request(GetVersion::new())?;
+        Ok(reply.version.full_version.clone())
     }
 
-    pub fn get_open_documents(&self) -> KiCadResult<Vec<DocumentSpecifier>> {
-        let mut req = ApiRequest::new();
-
+    pub fn get_open_documents(&self, doc_type: DocumentType) -> KiCadResult<Vec<DocumentSpecifier>> {
         let mut message = GetOpenDocuments::new();
-        message.type_ = EnumOrUnknown::from(DocumentType::DOCTYPE_PCB);
-        req.message = Some(Any::pack(&message).unwrap()).into();
-
-        self.socket.send(req.write_to_bytes()?.as_slice())?;
-
-        let rep = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
-
-        match rep.error.status.enum_value_or_default() {
-            ApiStatus::AS_OK => (),
-            _ => return Err(
-                KiCadError::ApiError(format!("KiCad API returned error: {}",
-                                             rep.error.error_message)))
-        }
-
-        let message = Any::unpack::<GetOpenDocumentsResponse>(rep.message.get_or_default())?;
-
-        match message {
-            Some(r) => {
-                Ok(r.documents)
-            },
-            None => Err(KiCadError::ApiError(String::from("KiCad API returned an empty reply")))
-        }
+        message.type_ = EnumOrUnknown::from(doc_type);
+        Ok(self.send_request::<_, GetOpenDocumentsResponse>(message)?.documents)
     }
 
-    pub fn get_tracks(&self) -> KiCadResult<Vec<Track>> {
-        let mut req = ApiRequest::new();
-
-        let mut message = GetItems::new();
-        let mut header = ItemHeader::new();
-        let mut document = DocumentSpecifier::new();
-        document.type_ = EnumOrUnknown::from(DocumentType::DOCTYPE_PCB);
-        document.set_board_filename(String::from("untitled.kicad_pcb"));
-        header.document = Some(document).into();
-        message.header = Some(header).into();
-
-        let mut itemtype = ItemType::new();
-        itemtype.type_ = KICAD_T::PCB_TRACE_T as i32;
-
-        message.types.push(itemtype);
-        req.message = Some(Any::pack(&message).unwrap()).into();
-
-        self.socket.send(req.write_to_bytes()?.as_slice())?;
-
-        let rep = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
-
-        match rep.error.status.enum_value_or_default() {
-            ApiStatus::AS_OK => (),
-            _ => return Err(
-                KiCadError::ApiError(format!("KiCad API returned error: {}",
-                                             rep.error.error_message)))
-        }
-
-        let message = Any::unpack::<GetItemsResponse>(rep.message.get_or_default())?;
-
-        match message {
-            Some(_) => (),
-            None => return Err(KiCadError::ApiError(String::from("unexpected response type")))
-        }
-
-        let message = message.unwrap();
-
-        match message.status.enum_value_or_default() {
-            ItemRequestStatus::IRS_OK => (),
-            ItemRequestStatus::IRS_DOCUMENT_NOT_FOUND => return Err(
-                // TODO: put the document name in the header
-                KiCadError::ApiError(format!("KiCad reported that the file '' is not open"))
-            ),
-            _ => return Err(
-                // TODO: real error
-                KiCadError::ApiError(String::from("unexpected item request status"))
-            )
-        }
-
-        let mut tracks: Vec<Track> = vec![];
-
-        for item in message.items {
-            let track_proto = Any::unpack::<protos::track::Track>(&item)?;
-
-            match track_proto {
-                Some(t) => tracks.push(Track(t)),
-                None => return Err(KiCadError::ApiError(String::from("could not unpack track from message")))
-            }
-        }
-
-        Ok(tracks)
+    pub fn get_board(&self, doc: &DocumentSpecifier) -> KiCadResult<Board> {
+        Ok(Board{ kicad: self, doc: doc.clone() })
     }
 
-    pub fn delete_tracks(&self, tracks: &Vec<Track>) -> KiCadResult<Vec<ItemDeletionResult>> {
-        let mut req = ApiRequest::new();
-
-        let mut message = DeleteItems::new();
-        let mut header = ItemHeader::new();
-        let mut document = DocumentSpecifier::new();
-        document.type_ = EnumOrUnknown::from(DocumentType::DOCTYPE_PCB);
-        document.set_board_filename(String::from("untitled.kicad_pcb"));
-        header.document = Some(document).into();
-        message.header = Some(header).into();
-
-        for track in tracks {
-            let id = track.0.id.get_or_default().clone();
-            message.item_ids.push(id);
-        }
-
-        req.message = Some(Any::pack(&message).unwrap()).into();
-
-        self.socket.send(req.write_to_bytes()?.as_slice())?;
-
-        let rep = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
-
-        match rep.error.status.enum_value_or_default() {
-            ApiStatus::AS_OK => (),
-            _ => return Err(
-                KiCadError::ApiError(format!("KiCad API returned error: {}",
-                                             rep.error.error_message)))
-        }
-
-        let message = Any::unpack::<DeleteItemsResponse>(rep.message.get_or_default())?;
-
-        match message {
-            Some(m) => Ok(m.deleted_items),
-            None => return Err(KiCadError::ApiError(String::from("unexpected response type")))
+    pub fn get_open_board(&self) -> KiCadResult<Board> {
+        let docs = self.get_open_documents(DocumentType::DOCTYPE_PCB).unwrap_or_default();
+        
+        match docs.first() {
+            Some(doc) => self.get_board(doc),
+            _ => Err(KiCadError::ApiError(String::from("no boards are open")))
         }
     }
 }
