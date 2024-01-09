@@ -147,7 +147,7 @@ message CreateItemsResponse
   repeated ItemCreationResult created_items = 3;
 }
 
-message RetrieveItems
+message GetItems
 {
   /// Specifies which document to query, which fields to return, etc.
   kiapi.common.types.ItemHeader header = 1;
@@ -156,7 +156,7 @@ message RetrieveItems
   repeated kiapi.common.types.ItemType types = 2;
 }
 
-message RetrieveItemsResponse
+message GetItemsResponse
 {
   /// Specifies which document was modified, which fields are included in items, etc.
   kiapi.common.types.ItemHeader header = 1;
