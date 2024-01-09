@@ -90,10 +90,10 @@ impl KiCad {
         self.socket.send(req.write_to_bytes()?.as_slice())?;
         let response = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
         
-        match response.error.status.enum_value_or_default() {
-            ApiStatus::AS_OK => Ok(response),
+        match response.status.status.enum_value_or_default() {
+            ApiStatusCode::AS_OK => Ok(response),
             _ => Err(KiCadError::ApiError(format!("KiCad API returned error: {}",
-                                          response.error.error_message)))
+                                          response.status.error_message)))
         }
     }
 

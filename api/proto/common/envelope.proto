@@ -23,7 +23,7 @@ package kiapi.common;
 
 import "google/protobuf/any.proto";
 
-enum ApiStatus
+enum ApiStatusCode
 {
   AS_UNKNOWN      = 0;
   AS_OK           = 1;   // Request succeeded
@@ -61,15 +61,15 @@ message ApiResponse
 {
   ApiResponseHeader header = 1;
 
-  ApiError error = 2;
+  ApiResponseStatus status = 2;
 
   google.protobuf.Any message = 3;
 }
 
-message ApiError
+message ApiResponseStatus
 {
   /// A code describing the category of error (or AS_OK if no error)
-  ApiStatus status = 1;
+  ApiStatusCode status = 1;
 
   /// A human-readable description of the error, if any
   string error_message = 2;
