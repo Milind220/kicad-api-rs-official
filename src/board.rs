@@ -1,4 +1,4 @@
-use protobuf::well_known_types::any::Any;
+use protobuf::{EnumOrUnknown, well_known_types::any::Any};
 
 use crate::{Coord, KiCad, KiCadError, KiCadResult};
 use crate::protos;
@@ -30,18 +30,7 @@ impl Board<'_> {
                                    .map(|t| Any::pack(&t.0).unwrap_or_default()));
 
         let reply = self.kicad.send_request::<_, CreateItemsResponse>(message)?;
-
-        match reply.status.enum_value_or_default() {
-            ItemRequestStatus::IRS_OK => (),
-            ItemRequestStatus::IRS_DOCUMENT_NOT_FOUND => return Err(
-                KiCadError::ApiError(format!("KiCad reported that the file {} is not open",
-                                             self.name()))
-            ),
-            _ => return Err(
-                // TODO: real error
-                KiCadError::ApiError(String::from("unexpected item request status"))
-            )
-        }
+        self.check_item_request_status(&reply.status)?;
 
         Ok(reply.created_items)
     }
@@ -55,18 +44,7 @@ impl Board<'_> {
         message.types.push(itemtype);
 
         let reply = self.kicad.send_request::<_, GetItemsResponse>(message)?;
-
-        match reply.status.enum_value_or_default() {
-            ItemRequestStatus::IRS_OK => (),
-            ItemRequestStatus::IRS_DOCUMENT_NOT_FOUND => return Err(
-                KiCadError::ApiError(format!("KiCad reported that the file {} is not open",
-                                             self.name()))
-            ),
-            _ => return Err(
-                // TODO: real error
-                KiCadError::ApiError(String::from("unexpected item request status"))
-            )
-        }
+        self.check_item_request_status(&reply.status)?;
 
         let mut tracks: Vec<Track> = vec![];
 
@@ -89,19 +67,7 @@ impl Board<'_> {
                                    .map(|t| Any::pack(&t.0).unwrap_or_default()));
 
         let reply = self.kicad.send_request::<_, UpdateItemsResponse>(message)?;
-        
-        match reply.status.enum_value_or_default() {
-            ItemRequestStatus::IRS_OK => (),
-            ItemRequestStatus::IRS_DOCUMENT_NOT_FOUND => return Err(
-                KiCadError::ApiError(format!("KiCad reported that the file {} is not open",
-                                             self.name()))
-            ),
-            _ => return Err(
-                // TODO: real error
-                KiCadError::ApiError(String::from("unexpected item request status"))
-            )
-        }
-
+        self.check_item_request_status(&reply.status)?;
         Ok(reply.updated_items)
     }
 
@@ -115,7 +81,22 @@ impl Board<'_> {
         }
 
         let reply = self.kicad.send_request::<_, DeleteItemsResponse>(message)?;
+        self.check_item_request_status(&reply.status)?;
         Ok(reply.deleted_items)
+    }
+
+    fn check_item_request_status(&self, r: &EnumOrUnknown<ItemRequestStatus>) -> KiCadResult<()> {
+        match r.enum_value_or_default() {
+            ItemRequestStatus::IRS_OK => Ok(()),
+            ItemRequestStatus::IRS_DOCUMENT_NOT_FOUND => Err(
+                KiCadError::ApiError(format!("KiCad reported that the file {} is not open",
+                                             self.name()))
+            ),
+            _ => Err(
+                // TODO: real error
+                KiCadError::ApiError(String::from("unexpected item request status"))
+            )
+        }
     }
 }
 
