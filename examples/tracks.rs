@@ -3,9 +3,11 @@ use kicad::KiCad;
 fn main() {
     let kicad = KiCad::new().expect("KiCad not running");
     let board = kicad.get_open_board().expect("no board is open");
-    let tracks = board.get_tracks().unwrap();
+    let mut tracks = board.get_tracks().unwrap();
 
-    println!("Deleting {} tracks", tracks.len());
+    for track in &mut tracks {
+        track.set_start((0, 0));
+    }
 
-    board.delete_tracks(&tracks).unwrap();
+    board.update_tracks(&tracks).unwrap();
 }
