@@ -7,7 +7,9 @@ edition = "2021"
 name = "kicad"
 
 [dependencies]
+enum-as-inner = "0.6.0"
 nng = "1.0.1"
+num-derive = "0.4.1"
 num-traits = "0.2.17"
 protobuf = "3.3.0"
 quick-error = "2.0.1"

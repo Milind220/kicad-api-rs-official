@@ -84,6 +84,7 @@ fn main() {
 
         tokens.push(quote! {
             #[allow(non_camel_case_types, dead_code)]
+            #[derive(FromPrimitive)]
             pub enum #name {
                 #( #keys = #values ),
                 *
@@ -92,6 +93,7 @@ fn main() {
     }
 
     let tokens = quote! {
+        use num_derive::FromPrimitive;
         #( #tokens )*
     };
 

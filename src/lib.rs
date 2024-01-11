@@ -1,6 +1,6 @@
 use std::fmt::Display;
 use nng::{Protocol, Socket};
-use num_traits::float::Float;
+use num_traits::{Num, ToPrimitive, FromPrimitive};
 use protobuf::{Message, MessageFull, EnumOrUnknown};
 use protobuf::well_known_types::any::Any;
 
@@ -8,7 +8,7 @@ use protobuf::well_known_types::any::Any;
 
 mod protos;
 mod enums;
-mod board;
+pub mod board;
 
 use crate::board::Board;
 use crate::protos::envelope::*;
@@ -74,8 +74,8 @@ pub fn to_mm(iu: Coord) -> f64 {
     iu as f64 / 1_000_000f64
 }
 
-pub fn from_mm<F: Float>(x: F) -> Coord {
-    (x * F::from(1_000_000).unwrap()).to_i64().unwrap()
+pub fn from_mm<F: Num + ToPrimitive + FromPrimitive>(x: F) -> Coord {
+    (x * F::from_f64(1_000_000f64).unwrap()).to_i64().unwrap()
 }
 
 impl KiCad {

@@ -117,6 +117,13 @@ message CreateItems
 
   /// List of items to create
   repeated google.protobuf.Any items = 2;
+
+  /// Items may be created on a top-level document (sheet, board, etc) or inside a container
+  /// (symbol, footprint).  If this field is not empty, it holds the ID of a symbol or footprint
+  /// that the items should be added to.  This ID must be an existing symbol (for schematic
+  /// documents) or footprint (for board documents).  If the given container does not exist or is
+  /// not the correct item type, the CreateItems call will fail.
+  kiapi.common.types.KIID container = 3;
 }
 
 enum ItemCreationStatus
