@@ -1,9 +1,8 @@
 use protobuf::{EnumOrUnknown, well_known_types::any::Any};
 
 use crate::{Coord, KiCad, KiCadError, KiCadResult};
-use crate::protos;
-use crate::protos::base_types::*;
-use crate::protos::editor_commands::*;
+use crate::protos::{base_types::*, board_types, editor_commands::*};
+
 use crate::enums::KICAD_T;
 
 #[derive(Debug)]
@@ -49,7 +48,7 @@ impl Board<'_> {
         let mut tracks: Vec<Track> = vec![];
 
         for item in reply.items {
-            let track_proto = Any::unpack::<protos::track::Track>(&item)?;
+            let track_proto = Any::unpack::<board_types::Track>(&item)?;
 
             match track_proto {
                 Some(t) => tracks.push(Track(t)),
@@ -101,7 +100,7 @@ impl Board<'_> {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Track(protos::track::Track);
+pub struct Track(board_types::Track);
 
 impl Track {
     pub fn start(&self) -> (Coord, Coord) {
@@ -124,3 +123,9 @@ impl Track {
         end.y_nm = y;
     }
 }
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Arc(board_types::Arc);
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Via(board_types::Via);
