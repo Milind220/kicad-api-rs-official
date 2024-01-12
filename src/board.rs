@@ -1,5 +1,5 @@
 use enum_as_inner::EnumAsInner;
-use num_traits::FromPrimitive;
+use num_traits::{FromPrimitive, ToPrimitive};
 use protobuf::{EnumOrUnknown, well_known_types::any::Any};
 
 use crate::{Coord, KiCad, KiCadError, KiCadResult};
@@ -20,22 +20,6 @@ impl Board<'_> {
         header
     }
 
-    pub fn name(&self) -> &str {
-        self.doc.board_filename()
-    }
-
-    pub fn create_tracks(&self, tracks: &Vec<Track>) ->KiCadResult<Vec<ItemCreationResult>> {
-        let mut message = CreateItems::new();
-        message.header = Some(self.create_item_header()).into();
-        message.items.extend(tracks.iter()
-                                   .map(|t| Any::pack(&t.0).unwrap_or_default()));
-
-        let reply = self.kicad.send_request::<_, CreateItemsResponse>(message)?;
-        self.check_item_request_status(&reply.status)?;
-
-        Ok(reply.created_items)
-    }
-
     fn unpack_any(any: &Any) -> KiCadResult<BoardItem> {
         match any.type_url.as_str() {
             "type.googleapis.com/kiapi.board.types.Track" =>
@@ -48,13 +32,30 @@ impl Board<'_> {
         }
     }
 
-    pub fn get_items(&self) -> KiCadResult<Vec<BoardItem>> {
+    pub fn name(&self) -> &str {
+        self.doc.board_filename()
+    }
+
+    pub fn create_items(&self, items: Vec<impl GenericBoardItem>) ->KiCadResult<Vec<ItemCreationResult>> {
+        let mut message = CreateItems::new();
+        message.header = Some(self.create_item_header()).into();
+        message.items.extend(items.iter().map(|t| t.pack()));
+
+        let reply = self.kicad.send_request::<_, CreateItemsResponse>(message)?;
+        self.check_item_request_status(&reply.status)?;
+
+        Ok(reply.created_items)
+    }
+
+    pub fn get_items(&self, types: &[KICAD_T]) -> KiCadResult<Vec<BoardItem>> {
         let mut message = GetItems::new();
         message.header = Some(self.create_item_header()).into();
-
-        let mut itemtype = ItemType::new();
-        itemtype.type_ = KICAD_T::PCB_TRACE_T as i32;
-        message.types.push(itemtype);
+        message.types.extend(types.iter()
+                                  .map(|t| {
+                                      let mut it = ItemType::new();
+                                      it.type_ = ToPrimitive::to_i32(t).unwrap();
+                                      it
+                                  }));
 
         let reply = self.kicad.send_request::<_, GetItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
@@ -70,31 +71,26 @@ impl Board<'_> {
 
     pub fn get_tracks(&self) -> KiCadResult<Vec<Track>> {
         // TODO lots of copying here?
-        Ok(self.get_items()?.into_iter()
+        Ok(self.get_items(&[KICAD_T::PCB_TRACE_T])?.into_iter()
                .filter(|i| matches!(i, BoardItem::Track(_)))
                .map(|i| i.into_track().unwrap())
                .collect())
     }
 
-    pub fn update_tracks(&self, tracks: &Vec<Track>) ->KiCadResult<Vec<ItemUpdateResult>> {
+    pub fn update_items(&self, items: &Vec<impl GenericBoardItem>) ->KiCadResult<Vec<ItemUpdateResult>> {
         let mut message = UpdateItems::new();
         message.header = Some(self.create_item_header()).into();
-        message.items.extend(tracks.iter()
-                                   .map(|t| Any::pack(&t.0).unwrap_or_default()));
+        message.items.extend(items.iter().map(|t| t.pack()));
 
         let reply = self.kicad.send_request::<_, UpdateItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
         Ok(reply.updated_items)
     }
 
-    pub fn delete_tracks(&self, tracks: &Vec<Track>) -> KiCadResult<Vec<ItemDeletionResult>> {
+    pub fn delete_items(&self, items: &Vec<impl GenericBoardItem>) -> KiCadResult<Vec<ItemDeletionResult>> {
         let mut message = DeleteItems::new();
         message.header = Some(self.create_item_header()).into();
-
-        for track in tracks {
-            let id = track.0.id.get_or_default().clone();
-            message.item_ids.push(id);
-        }
+        message.item_ids.extend(items.iter().map(|i| i.id().clone()));
 
         let reply = self.kicad.send_request::<_, DeleteItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
@@ -121,6 +117,12 @@ pub enum BoardItem {
     Track(Track),
     ArcTrack(ArcTrack),
     Via(Via)
+}
+
+pub trait GenericBoardItem {
+    fn id(&self) -> &KIID;
+
+    fn pack(&self) -> Any;
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -152,7 +154,11 @@ impl Track {
     }
 
     pub fn width(&self) -> Coord {
-        self.0.width.get_or_default().length_nm
+        self.0.width.get_or_default().value_nm
+    }
+
+    pub fn set_width(&mut self, width: Coord) {
+        self.0.width.mut_or_insert_default().value_nm = width
     }
 
     pub fn locked(&self) -> bool {
@@ -165,6 +171,16 @@ impl Track {
 
     pub fn net(&self) -> &Net {
         self.0.net.get_or_default()
+    }
+}
+
+impl GenericBoardItem for Track {
+    fn id(&self) -> &KIID {
+        self.0.id.get_or_default()
+    }
+
+    fn pack(&self) -> Any {
+        Any::pack(&self.0).unwrap_or_default()
     }
 }
 
@@ -207,7 +223,11 @@ impl ArcTrack {
     }
 
     pub fn width(&self) -> Coord {
-        self.0.width.get_or_default().length_nm
+        self.0.width.get_or_default().value_nm
+    }
+
+    pub fn set_width(&mut self, width: Coord) {
+        self.0.width.mut_or_insert_default().value_nm = width
     }
 
     pub fn locked(&self) -> bool {
@@ -220,6 +240,16 @@ impl ArcTrack {
 
     pub fn net(&self) -> &Net {
         self.0.net.get_or_default()
+    }
+}
+
+impl GenericBoardItem for ArcTrack {
+    fn id(&self) -> &KIID {
+        self.0.id.get_or_default()
+    }
+
+    fn pack(&self) -> Any {
+        Any::pack(&self.0).unwrap_or_default()
     }
 }
 
@@ -242,11 +272,11 @@ impl Via {
     }
 
     pub fn pad_diameter(&self) -> Coord {
-        self.0.pad_diameter.get_or_default().length_nm
+        self.0.pad_diameter.get_or_default().value_nm
     }
 
     pub fn drill_diameter(&self) -> Coord {
-        self.0.drill_diameter.get_or_default().length_nm
+        self.0.drill_diameter.get_or_default().value_nm
     }
 
     pub fn locked(&self) -> bool {
@@ -259,5 +289,15 @@ impl Via {
 
     pub fn net(&self) -> &Net {
         self.0.net.get_or_default()
+    }
+}
+
+impl GenericBoardItem for Via {
+    fn id(&self) -> &KIID {
+        self.0.id.get_or_default()
+    }
+
+    fn pack(&self) -> Any {
+        Any::pack(&self.0).unwrap_or_default()
     }
 }
