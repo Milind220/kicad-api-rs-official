@@ -69,8 +69,11 @@ impl Board<'_> {
         Ok(items)
     }
 
+    // TODO: if we want this to match the old bindings, this should return
+    // an enum of { Track, ArcTrack, Via } - should create a trait for the
+    // shared properties between them?
     pub fn get_tracks(&self) -> KiCadResult<Vec<Track>> {
-        // TODO lots of copying here?
+        // TODO: lots of copying here?
         Ok(self.get_items(&[KICAD_T::PCB_TRACE_T])?.into_iter()
                .filter(|i| matches!(i, BoardItem::Track(_)))
                .map(|i| i.into_track().unwrap())
