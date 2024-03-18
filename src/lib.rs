@@ -1,3 +1,10 @@
+//! # KiCad IPC API Bindings
+//! 
+//! `kicad-api-rs` is a library providing bindings to the KiCad IPC API, which allows external
+//! applications to communicate with a running instance of KiCad.  This can be used to build
+//! plugins that are launched by KiCad, but also to enable standalone applications to interface
+//! with KiCad.
+
 use std::fmt::Display;
 use nng::{Protocol, Socket};
 use num_traits::{Num, ToPrimitive, FromPrimitive};
