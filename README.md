@@ -13,10 +13,24 @@ fn main() {
 }
 ```
 
+## Documentation
+
+There is no documentation yet, sorry.  The first priority of the team is completing the KiCad side
+of the new IPC API, and enabling a smooth transition for users of the existing SWIG Python
+bindings.  If you are interested in contributing to the Rust bindings, please get in touch!
+
+## Contributing
+
+At the moment, these bindings are being developed in parallel with the IPC API itself, and
+development is being coordinated by the KiCad team (main point of contact: Jon Evans / @craftyjon).
+Expect rapid change and instability during this development period, and please do not send merge
+requests without discussing your idea for changes with the team ahead of time.
+
+Once the initial stable API is released (planned for KiCad 9.0 in February 2025), this Cargo
+package will also have its first stable release and be considered ready for general use.  Until
+that time, please consider this a development preview.
+
 ## Building
 
-Run `git submodule update --init` to check out KiCad, where the API definitions
-are sourced from.
-
-`cargo build` should be enough after that.
+`cargo build`
 
