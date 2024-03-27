@@ -4,6 +4,8 @@ Allows you to develop add-ons and tools that interact with a running instance
 of [KiCad](https://kicad.org).  This library is built against the official 
 KiCad IPC API.
 
+For more information about the IPC API, please see the [KiCad developer documentation](https://dev-docs.kicad.org).
+
 ```rust
 use kicad::KiCad;
 

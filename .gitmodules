@@ -1,0 +1,4 @@
+[submodule "kicad"]
+	path = kicad
+	url = git@gitlab.com:craftyjon/kicad.git
+	shallow = true

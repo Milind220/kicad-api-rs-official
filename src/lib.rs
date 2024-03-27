@@ -1,27 +1,27 @@
 //! # KiCad IPC API Bindings
-//! 
+//!
 //! `kicad-api-rs` is a library providing bindings to the KiCad IPC API, which allows external
 //! applications to communicate with a running instance of KiCad.  This can be used to build
 //! plugins that are launched by KiCad, but also to enable standalone applications to interface
 //! with KiCad.
 
-use std::fmt::Display;
 use nng::{Protocol, Socket};
-use num_traits::{Num, ToPrimitive, FromPrimitive};
-use protobuf::{Message, MessageFull, EnumOrUnknown};
+use num_traits::{FromPrimitive, Num, ToPrimitive};
 use protobuf::well_known_types::any::Any;
+use protobuf::{EnumOrUnknown, Message, MessageFull};
+use std::fmt::Display;
 
-#[macro_use] extern crate quick_error;
+#[macro_use]
+extern crate quick_error;
 
-mod protos;
-mod enums;
 pub mod board;
+mod protos;
 
 use crate::board::Board;
-use crate::protos::envelope::*;
 use crate::protos::base_commands::*;
 use crate::protos::base_types::DocumentSpecifier;
 use crate::protos::editor_commands::*;
+use crate::protos::envelope::*;
 
 pub use crate::protos::base_types::DocumentType;
 
@@ -48,7 +48,7 @@ type KiCadResult<T> = Result<T, KiCadError>;
 /// Represents a connection to KiCad and its top-level API calls.
 #[derive(Debug)]
 pub struct KiCad {
-    socket: Box<Socket>
+    socket: Box<Socket>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq)]
@@ -56,15 +56,17 @@ pub struct KiCadVersion {
     pub major: u32,
     pub minor: u32,
     pub patch: u32,
-    pub full: String
+    pub full: String,
 }
 
 impl KiCadVersion {
-    pub fn new(major: u32,
-               minor: u32,
-               patch: u32,
-               full: String) -> KiCadVersion {
-        KiCadVersion { major, minor, patch, full }
+    pub fn new(major: u32, minor: u32, patch: u32, full: String) -> KiCadVersion {
+        KiCadVersion {
+            major,
+            minor,
+            patch,
+            full,
+        }
     }
 }
 
@@ -90,17 +92,21 @@ impl KiCad {
         let socket = Socket::new(Protocol::Req0)?;
         socket.dial("ipc:///tmp/kicad.sock")?;
 
-        Ok(KiCad { socket: Box::new(socket) })
+        Ok(KiCad {
+            socket: Box::new(socket),
+        })
     }
 
     fn send_envelope(&self, req: ApiRequest) -> KiCadResult<ApiResponse> {
         self.socket.send(req.write_to_bytes()?.as_slice())?;
         let response = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
-        
+
         match response.status.status.enum_value_or_default() {
             ApiStatusCode::AS_OK => Ok(response),
-            _ => Err(KiCadError::ApiError(format!("KiCad API returned error: {}",
-                                          response.status.error_message)))
+            _ => Err(KiCadError::ApiError(format!(
+                "KiCad API returned error: {}",
+                response.status.error_message
+            ))),
         }
     }
 
@@ -111,8 +117,10 @@ impl KiCad {
         let message = Any::unpack::<U>(rep.message.get_or_default())?;
         match message {
             Some(message) => Ok(message),
-            None => Err(KiCadError::ApiError(format!("could not unpack {} from API response",
-                                             U::descriptor().name())))
+            None => Err(KiCadError::ApiError(format!(
+                "could not unpack {} from API response",
+                U::descriptor().name()
+            ))),
         }
     }
 
@@ -121,22 +129,32 @@ impl KiCad {
         Ok(reply.version.full_version.clone())
     }
 
-    pub fn get_open_documents(&self, doc_type: DocumentType) -> KiCadResult<Vec<DocumentSpecifier>> {
+    pub fn get_open_documents(
+        &self,
+        doc_type: DocumentType,
+    ) -> KiCadResult<Vec<DocumentSpecifier>> {
         let mut message = GetOpenDocuments::new();
         message.type_ = EnumOrUnknown::from(doc_type);
-        Ok(self.send_request::<_, GetOpenDocumentsResponse>(message)?.documents)
+        Ok(self
+            .send_request::<_, GetOpenDocumentsResponse>(message)?
+            .documents)
     }
 
     pub fn get_board(&self, doc: &DocumentSpecifier) -> KiCadResult<Board> {
-        Ok(Board{ kicad: self, doc: doc.clone() })
+        Ok(Board {
+            kicad: self,
+            doc: doc.clone(),
+        })
     }
 
     pub fn get_open_board(&self) -> KiCadResult<Board> {
-        let docs = self.get_open_documents(DocumentType::DOCTYPE_PCB).unwrap_or_default();
-        
+        let docs = self
+            .get_open_documents(DocumentType::DOCTYPE_PCB)
+            .unwrap_or_default();
+
         match docs.first() {
             Some(doc) => self.get_board(doc),
-            _ => Err(KiCadError::ApiError(String::from("no boards are open")))
+            _ => Err(KiCadError::ApiError(String::from("no boards are open"))),
         }
     }
 }

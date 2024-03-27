@@ -1,16 +1,13 @@
 use enum_as_inner::EnumAsInner;
-use num_traits::{FromPrimitive, ToPrimitive};
-use protobuf::{EnumOrUnknown, well_known_types::any::Any};
+use protobuf::{well_known_types::any::Any, EnumOrUnknown};
 
+use crate::protos::{base_types::*, board_types, editor_commands::*, enums::*};
 use crate::{Coord, KiCad, KiCadError, KiCadResult};
-use crate::protos::{base_types::*, board_types, editor_commands::*};
-
-use crate::enums::*;
 
 #[derive(Debug)]
 pub struct Board<'a> {
     pub(crate) kicad: &'a KiCad,
-    pub(crate) doc: DocumentSpecifier
+    pub(crate) doc: DocumentSpecifier,
 }
 
 impl Board<'_> {
@@ -22,13 +19,21 @@ impl Board<'_> {
 
     fn unpack_any(any: &Any) -> KiCadResult<BoardItem> {
         match any.type_url.as_str() {
-            "type.googleapis.com/kiapi.board.types.Track" =>
-                    Ok(BoardItem::Track(Track(Any::unpack::<board_types::Track>(&any)?.unwrap()))),
-            "type.googleapis.com/kiapi.board.types.Arc" =>
-                    Ok(BoardItem::ArcTrack(ArcTrack(Any::unpack::<board_types::Arc>(&any)?.unwrap()))),
-            "type.googleapis.com/kiapi.board.types.Via" =>
-                    Ok(BoardItem::Via(Via(Any::unpack::<board_types::Via>(&any)?.unwrap()))),
-            _ => Err(KiCadError::ApiError(format!("unknown type: {}", any.type_url.as_str())))
+            "type.googleapis.com/kiapi.board.types.Track" => Ok(BoardItem::Track(Track(
+                Any::unpack::<board_types::Track>(&any)?.unwrap(),
+            ))),
+            "type.googleapis.com/kiapi.board.types.Arc" => Ok(BoardItem::ArcTrack(ArcTrack(
+                Any::unpack::<board_types::Arc>(&any)?.unwrap(),
+            ))),
+            "type.googleapis.com/kiapi.board.types.Via" => {
+                Ok(BoardItem::Via(Via(
+                    Any::unpack::<board_types::Via>(&any)?.unwrap()
+                )))
+            }
+            _ => Err(KiCadError::ApiError(format!(
+                "unknown type: {}",
+                any.type_url.as_str()
+            ))),
         }
     }
 
@@ -36,7 +41,10 @@ impl Board<'_> {
         self.doc.board_filename()
     }
 
-    pub fn create_items(&self, items: Vec<impl GenericBoardItem>) ->KiCadResult<Vec<ItemCreationResult>> {
+    pub fn create_items(
+        &self,
+        items: Vec<impl GenericBoardItem>,
+    ) -> KiCadResult<Vec<ItemCreationResult>> {
         let mut message = CreateItems::new();
         message.header = Some(self.create_item_header()).into();
         message.items.extend(items.iter().map(|t| t.pack()));
@@ -47,15 +55,12 @@ impl Board<'_> {
         Ok(reply.created_items)
     }
 
-    pub fn get_items(&self, types: &[KICAD_T]) -> KiCadResult<Vec<BoardItem>> {
+    pub fn get_items(&self, types: &[KiCadObjectType]) -> KiCadResult<Vec<BoardItem>> {
         let mut message = GetItems::new();
         message.header = Some(self.create_item_header()).into();
-        message.types.extend(types.iter()
-                                  .map(|t| {
-                                      let mut it = ItemType::new();
-                                      it.type_ = ToPrimitive::to_i32(t).unwrap();
-                                      it
-                                  }));
+        message
+            .types
+            .extend(types.iter().map(|t| EnumOrUnknown::new(t.clone())));
 
         let reply = self.kicad.send_request::<_, GetItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
@@ -74,13 +79,18 @@ impl Board<'_> {
     // shared properties between them?
     pub fn get_tracks(&self) -> KiCadResult<Vec<Track>> {
         // TODO: lots of copying here?
-        Ok(self.get_items(&[KICAD_T::PCB_TRACE_T])?.into_iter()
-               .filter(|i| matches!(i, BoardItem::Track(_)))
-               .map(|i| i.into_track().unwrap())
-               .collect())
+        Ok(self
+            .get_items(&[KiCadObjectType::KOT_PCB_TRACE])?
+            .into_iter()
+            .filter(|i| matches!(i, BoardItem::Track(_)))
+            .map(|i| i.into_track().unwrap())
+            .collect())
     }
 
-    pub fn update_items(&self, items: &Vec<impl GenericBoardItem>) ->KiCadResult<Vec<ItemUpdateResult>> {
+    pub fn update_items(
+        &self,
+        items: &Vec<impl GenericBoardItem>,
+    ) -> KiCadResult<Vec<ItemUpdateResult>> {
         let mut message = UpdateItems::new();
         message.header = Some(self.create_item_header()).into();
         message.items.extend(items.iter().map(|t| t.pack()));
@@ -90,10 +100,15 @@ impl Board<'_> {
         Ok(reply.updated_items)
     }
 
-    pub fn delete_items(&self, items: &Vec<impl GenericBoardItem>) -> KiCadResult<Vec<ItemDeletionResult>> {
+    pub fn delete_items(
+        &self,
+        items: &Vec<impl GenericBoardItem>,
+    ) -> KiCadResult<Vec<ItemDeletionResult>> {
         let mut message = DeleteItems::new();
         message.header = Some(self.create_item_header()).into();
-        message.item_ids.extend(items.iter().map(|i| i.id().clone()));
+        message
+            .item_ids
+            .extend(items.iter().map(|i| i.id().clone()));
 
         let reply = self.kicad.send_request::<_, DeleteItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
@@ -103,14 +118,14 @@ impl Board<'_> {
     fn check_item_request_status(&self, r: &EnumOrUnknown<ItemRequestStatus>) -> KiCadResult<()> {
         match r.enum_value_or_default() {
             ItemRequestStatus::IRS_OK => Ok(()),
-            ItemRequestStatus::IRS_DOCUMENT_NOT_FOUND => Err(
-                KiCadError::ApiError(format!("KiCad reported that the file {} is not open",
-                                             self.name()))
-            ),
+            ItemRequestStatus::IRS_DOCUMENT_NOT_FOUND => Err(KiCadError::ApiError(format!(
+                "KiCad reported that the file {} is not open",
+                self.name()
+            ))),
             _ => Err(
                 // TODO: real error
-                KiCadError::ApiError(String::from("unexpected item request status"))
-            )
+                KiCadError::ApiError(String::from("unexpected item request status")),
+            ),
         }
     }
 }
@@ -119,7 +134,7 @@ impl Board<'_> {
 pub enum BoardItem {
     Track(Track),
     ArcTrack(ArcTrack),
-    Via(Via)
+    Via(Via),
 }
 
 pub trait GenericBoardItem {
@@ -168,11 +183,11 @@ impl Track {
         self.0.locked.enum_value_or_default() == LockedState::LS_LOCKED
     }
 
-    pub fn layer(&self) -> PCB_LAYER_ID {
-        FromPrimitive::from_i32(self.0.layer.layer_id).unwrap_or(PCB_LAYER_ID::F_Cu)
+    pub fn layer(&self) -> board_types::BoardLayer {
+        self.0.layer.unwrap()
     }
 
-    pub fn net(&self) -> &Net {
+    pub fn net(&self) -> &board_types::Net {
         self.0.net.get_or_default()
     }
 }
@@ -237,11 +252,11 @@ impl ArcTrack {
         self.0.locked.enum_value_or_default() == LockedState::LS_LOCKED
     }
 
-    pub fn layer(&self) -> PCB_LAYER_ID {
-        FromPrimitive::from_i32(self.0.layer.layer_id).unwrap_or(PCB_LAYER_ID::F_Cu)
+    pub fn layer(&self) -> board_types::BoardLayer {
+        self.0.layer.unwrap()
     }
 
-    pub fn net(&self) -> &Net {
+    pub fn net(&self) -> &board_types::Net {
         self.0.net.get_or_default()
     }
 }
@@ -274,14 +289,6 @@ impl Via {
         position.y_nm = y;
     }
 
-    pub fn pad_diameter(&self) -> Coord {
-        self.0.pad_diameter.get_or_default().value_nm
-    }
-
-    pub fn drill_diameter(&self) -> Coord {
-        self.0.drill_diameter.get_or_default().value_nm
-    }
-
     pub fn locked(&self) -> bool {
         self.0.locked.enum_value_or_default() == LockedState::LS_LOCKED
     }
@@ -290,7 +297,7 @@ impl Via {
         self.0.pad_stack.get_or_default()
     }
 
-    pub fn net(&self) -> &Net {
+    pub fn net(&self) -> &board_types::Net {
         self.0.net.get_or_default()
     }
 }

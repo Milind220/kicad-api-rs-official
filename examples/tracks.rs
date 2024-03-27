@@ -1,7 +1,7 @@
 use rand::prelude::*;
 
-use kicad::{KiCad, from_mm};
 use kicad::board::ArcTrack;
+use kicad::{from_mm, KiCad};
 
 fn main() {
     let mut rng = rand::thread_rng();
@@ -11,7 +11,10 @@ fn main() {
     let mut tracks = board.get_tracks().unwrap();
 
     for track in &mut tracks {
-        track.set_start((from_mm(rng.gen_range(10..100)), from_mm(rng.gen_range(10..100))));
+        track.set_start((
+            from_mm(rng.gen_range(10..100)),
+            from_mm(rng.gen_range(10..100)),
+        ));
     }
 
     board.update_items(&tracks).unwrap();
@@ -19,10 +22,14 @@ fn main() {
     let mut arcs = vec![ArcTrack::new(); 5];
 
     for arc in &mut arcs {
-        arc.set_start((from_mm(rng.gen_range(10..100)),
-                       from_mm(rng.gen_range(10..100))));
-        arc.set_end((from_mm(rng.gen_range(100..200)),
-                     from_mm(rng.gen_range(100..200))));
+        arc.set_start((
+            from_mm(rng.gen_range(10..100)),
+            from_mm(rng.gen_range(10..100)),
+        ));
+        arc.set_end((
+            from_mm(rng.gen_range(100..200)),
+            from_mm(rng.gen_range(100..200)),
+        ));
         arc.set_width(from_mm(rng.gen_range(0.25..1.5)));
     }
 
