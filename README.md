@@ -10,7 +10,12 @@ For more information about the IPC API, please see the [KiCad developer document
 use kicad::KiCad;
 
 fn main() {
-    let k = KiCad::new().expect("KiCad not running!");
+    let k = KiCad::new(KiCadConnectionConfig {
+        client_name: String::from("version-example"),
+        ..Default::default()
+    })
+    .expect("KiCad not running!");
+
     println!("Connected to KiCad {}", k.get_version().unwrap());
 }
 ```

@@ -1,8 +1,8 @@
 use rand::prelude::*;
 
 use kicad::board::ArcTrack;
-use kicad::{from_mm, KiCad, KiCadConnectionConfig};
 use kicad::BoardLayer;
+use kicad::{from_mm, KiCad, KiCadConnectionConfig};
 
 fn main() {
     let mut rng = rand::thread_rng();

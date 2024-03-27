@@ -92,10 +92,24 @@ pub fn from_mm<F: Num + ToPrimitive + FromPrimitive>(x: F) -> Coord {
     (x * F::from_f64(1_000_000f64).unwrap()).to_i64().unwrap()
 }
 
+/// Configuration options passed to KiCad::new()
 #[derive(Debug)]
 pub struct KiCadConnectionConfig {
-    pub socket_path: String,
+    /// The path to KiCad's IPC server socket.  Leave default to use the platform-dependent
+    /// default path.  KiCad will provide this value in an environment variable when launching
+    /// API plugins.
+    pub socket_path: String,   
+
+    /// The name of this API client.  Leave default to generate a random client name.  This name
+    /// should uniquely identify a running instance of the client, especially if the user may
+    /// launch more than one instance of the client at a time.
     pub client_name: String,
+
+    /// A token identifying a running instance of KiCad.  Leave default to not specify a KiCad
+    /// instance.  The first command sent to KiCad will include that KiCad instance's token in the
+    /// response, which should then be used on subsequent commands to ensure the client can detect
+    /// if a different KiCad instance is responding (for example, if KiCad is closed and
+    /// re-opened by the user).
     pub kicad_token: String,
 }
 
@@ -141,7 +155,7 @@ impl KiCad {
                 }
 
                 Ok(response)
-            },
+            }
             _ => Err(KiCadError::ApiError(format!(
                 "KiCad API returned error: {}",
                 response.status.error_message
