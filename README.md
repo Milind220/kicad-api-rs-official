@@ -1,7 +1,7 @@
 # KiCad Rust API
 
 Allows you to develop add-ons and tools that interact with a running instance
-of [KiCad](https://kicad.org).  This library is built against the official 
+of [KiCad](https://kicad.org).  This library is built against the official
 KiCad IPC API.
 
 For more information about the IPC API, please see the [KiCad developer documentation](https://dev-docs.kicad.org).
@@ -37,7 +37,10 @@ Once the initial stable API is released (planned for KiCad 9.0 in February 2025)
 package will also have its first stable release and be considered ready for general use.  Until
 that time, please consider this a development preview.
 
-## Building
+## Developing
 
-`cargo build`
+Install `pre-commit` using `pip` or your preferred method.  Then run `pre-commit install` to add
+the pre-commit hooks to your working directory.
 
+The library can be built with a simple `cargo build`, and examples can be run from `cargo` as well,
+e.g. `cargo run --example version`.
