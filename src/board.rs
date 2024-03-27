@@ -256,6 +256,10 @@ impl ArcTrack {
         self.0.layer.unwrap()
     }
 
+    pub fn set_layer(&mut self, layer: board_types::BoardLayer) {
+        self.0.layer = layer.into();
+    }
+
     pub fn net(&self) -> &board_types::Net {
         self.0.net.get_or_default()
     }

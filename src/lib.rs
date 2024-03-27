@@ -9,6 +9,9 @@ use nng::{Protocol, Socket};
 use num_traits::{FromPrimitive, Num, ToPrimitive};
 use protobuf::well_known_types::any::Any;
 use protobuf::{EnumOrUnknown, Message, MessageFull};
+use rand::distributions::{Alphanumeric, DistString};
+use std::cell::RefCell;
+use std::env;
 use std::fmt::Display;
 
 #[macro_use]
@@ -24,6 +27,7 @@ use crate::protos::editor_commands::*;
 use crate::protos::envelope::*;
 
 pub use crate::protos::base_types::DocumentType;
+pub use crate::protos::board_types::BoardLayer;
 
 quick_error! {
     #[derive(Debug)]
@@ -49,6 +53,7 @@ type KiCadResult<T> = Result<T, KiCadError>;
 #[derive(Debug)]
 pub struct KiCad {
     socket: Box<Socket>,
+    config: RefCell<KiCadConnectionConfig>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq)]
@@ -87,13 +92,39 @@ pub fn from_mm<F: Num + ToPrimitive + FromPrimitive>(x: F) -> Coord {
     (x * F::from_f64(1_000_000f64).unwrap()).to_i64().unwrap()
 }
 
+#[derive(Debug)]
+pub struct KiCadConnectionConfig {
+    pub socket_path: String,
+    pub client_name: String,
+    pub kicad_token: String,
+}
+
+impl Default for KiCadConnectionConfig {
+    fn default() -> Self {
+        let socket_path = match env::consts::OS {
+            "windows" => String::from("ipc://\\.\\pipe\\kicad"),
+            _ => String::from("ipc:///tmp/kicad/api.sock"),
+        };
+
+        let mut client_name: String = Alphanumeric.sample_string(&mut rand::thread_rng(), 8);
+        client_name.insert_str(0, "anonymous-");
+
+        Self {
+            socket_path,
+            client_name,
+            kicad_token: String::new(),
+        }
+    }
+}
+
 impl KiCad {
-    pub fn new() -> KiCadResult<KiCad> {
+    pub fn new(config: KiCadConnectionConfig) -> KiCadResult<KiCad> {
         let socket = Socket::new(Protocol::Req0)?;
-        socket.dial("ipc:///tmp/kicad.sock")?;
+        socket.dial(&config.socket_path)?;
 
         Ok(KiCad {
             socket: Box::new(socket),
+            config: RefCell::new(config),
         })
     }
 
@@ -102,7 +133,15 @@ impl KiCad {
         let response = ApiResponse::parse_from_bytes(self.socket.recv()?.as_slice())?;
 
         match response.status.status.enum_value_or_default() {
-            ApiStatusCode::AS_OK => Ok(response),
+            ApiStatusCode::AS_OK => {
+                let mut config = self.config.borrow_mut();
+
+                if config.kicad_token.is_empty() {
+                    config.kicad_token = String::from(&response.header.kicad_token);
+                }
+
+                Ok(response)
+            },
             _ => Err(KiCadError::ApiError(format!(
                 "KiCad API returned error: {}",
                 response.status.error_message
@@ -112,6 +151,16 @@ impl KiCad {
 
     fn send_request<T: MessageFull, U: MessageFull>(&self, message: T) -> KiCadResult<U> {
         let mut req = ApiRequest::new();
+
+        req.header = Some(ApiRequestHeader::new()).into();
+        let header = req.header.as_mut().unwrap();
+
+        {
+            let config = self.config.borrow();
+            header.client_name = config.client_name.clone();
+            header.kicad_token = config.kicad_token.clone();
+        }
+
         req.message = Some(Any::pack(&message)?).into();
         let rep = self.send_envelope(req)?;
         let message = Any::unpack::<U>(rep.message.get_or_default())?;

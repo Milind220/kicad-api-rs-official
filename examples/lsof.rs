@@ -1,7 +1,7 @@
-use kicad::{DocumentType, KiCad};
+use kicad::{DocumentType, KiCad, KiCadConnectionConfig};
 
 fn main() {
-    let k = KiCad::new().expect("KiCad not running!");
+    let k = KiCad::new(KiCadConnectionConfig::default()).expect("KiCad not running!");
 
     let docs_str = match k.get_open_documents(DocumentType::DOCTYPE_PCB) {
         Ok(docs) if docs.len() > 0 => docs
