@@ -1,6 +1,6 @@
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v3.1.0
+    rev: v4.5.0
     hooks:
     -   id: check-byte-order-marker
     -   id: check-case-conflict
@@ -15,3 +15,8 @@ repos:
     hooks:
     -   id: fmt
     -   id: cargo-check
+# - repo: https://github.com/notken12/licensesnip
+#   rev: ec9eb49642
+#   hooks:
+#     - id: licensesnip
+#       args: ["check"]

@@ -1,3 +1,20 @@
+// This program source code file is part of KiCad, a free EDA CAD application.
+//
+// Copyright (C) 2024 KiCad Developers
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 3 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+// General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License along
+// with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 //! # KiCad IPC API Bindings
 //!
 //! `kicad-api-rs` is a library providing bindings to the KiCad IPC API, which allows external
@@ -98,7 +115,7 @@ pub struct KiCadConnectionConfig {
     /// The path to KiCad's IPC server socket.  Leave default to use the platform-dependent
     /// default path.  KiCad will provide this value in an environment variable when launching
     /// API plugins.
-    pub socket_path: String,   
+    pub socket_path: String,
 
     /// The name of this API client.  Leave default to generate a random client name.  This name
     /// should uniquely identify a running instance of the client, especially if the user may
