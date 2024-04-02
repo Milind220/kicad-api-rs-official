@@ -38,8 +38,15 @@ struct EnumDefinition {
 fn main() {
     println!("cargo:rerun-if-changed=kicad/api/proto");
 
+    let api_path = PathBuf::from("kicad/api/proto");
+
+    if !api_path.exists() || !api_path.is_dir() {
+        println!("The KiCad API input files are not present. Try running `git submodule init`.");
+        std::process::exit(1);
+    }
+
     let mut protos: Vec<PathBuf> = vec![];
-    let walker = WalkDir::new("kicad/api/proto").into_iter();
+    let walker = WalkDir::new(api_path).into_iter();
 
     fn is_proto(e: &DirEntry) -> bool {
         e.file_name()
