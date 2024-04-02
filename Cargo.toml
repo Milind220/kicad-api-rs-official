@@ -9,6 +9,12 @@ homepage = "https://kicad.org"
 repository = "https://gitlab.com/kicad/code/kicad-rs"
 categories = ["api-bindings", "science"]
 keywords = ["kicad"]
+include = [
+    "kicad/api/proto",
+    "**/*.rs",
+    "Cargo.toml",
+    "LICENSE"
+]
 
 [lib]
 name = "kicad"
