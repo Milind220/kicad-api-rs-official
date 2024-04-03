@@ -133,7 +133,12 @@ pub struct KiCadConnectionConfig {
 impl Default for KiCadConnectionConfig {
     fn default() -> Self {
         let socket_path = match env::consts::OS {
-            "windows" => String::from("ipc://\\.\\pipe\\kicad"),
+            "windows" => {
+                format!(
+                    "ipc://{}\\kicad\\api.sock",
+                    env::temp_dir().to_str().unwrap()
+                )
+            }
             _ => String::from("ipc:///tmp/kicad/api.sock"),
         };
 
