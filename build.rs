@@ -15,25 +15,8 @@
 // You should have received a copy of the GNU General Public License along
 // with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-
-use serde::{Deserialize, Serialize};
 use walkdir::{DirEntry, WalkDir};
-
-#[derive(Serialize, Deserialize, Debug)]
-#[serde(untagged)]
-enum EnumMapValue {
-    Key(String),
-    Value(isize),
-}
-
-#[derive(Serialize, Deserialize, Debug)]
-struct EnumDefinition {
-    #[serde(rename = "type")]
-    typename: String,
-    values: Vec<HashMap<String, EnumMapValue>>,
-}
 
 fn main() {
     println!("cargo:rerun-if-changed=kicad/api/proto");
