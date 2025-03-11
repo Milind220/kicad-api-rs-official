@@ -73,28 +73,62 @@ pub struct KiCad {
     config: RefCell<KiCadConnectionConfig>,
 }
 
+/// Describes a particular version of KiCad
 #[derive(Debug, Clone, Eq, PartialEq)]
-pub struct KiCadVersion {
+pub struct KiCadVersion<'a> {
     pub major: u32,
     pub minor: u32,
     pub patch: u32,
-    pub full: String,
+    /// Full version string.
+    ///
+    /// Can include additional information like release candidate specifiers and commit hashes.
+    pub full: std::borrow::Cow<'a, str>,
 }
 
-impl KiCadVersion {
-    pub fn new(major: u32, minor: u32, patch: u32, full: String) -> KiCadVersion {
+impl KiCadVersion<'_> {
+    /// Turn this version into a owned one, cloning the version string if its not already owned.
+    pub fn into_owned(self) -> KiCadVersion<'static> {
+        KiCadVersion {
+            major: self.major,
+            minor: self.minor,
+            patch: self.patch,
+            full: std::borrow::Cow::Owned(self.full.into_owned()),
+        }
+    }
+    pub fn new(major: u32, minor: u32, patch: u32, full: String) -> KiCadVersion<'static> {
         KiCadVersion {
             major,
             minor,
             patch,
-            full,
+            full: full.into(),
         }
     }
 }
 
-impl Display for KiCadVersion {
+impl Display for KiCadVersion<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self.full)
+    }
+}
+
+impl From<protos::base_types::KiCadVersion> for KiCadVersion<'_> {
+    fn from(value: protos::base_types::KiCadVersion) -> Self {
+        Self {
+            major: value.major,
+            minor: value.minor,
+            patch: value.patch,
+            full: value.full_version.into(),
+        }
+    }
+}
+impl<'a> From<&'a protos::base_types::KiCadVersion> for KiCadVersion<'a> {
+    fn from(value: &'a protos::base_types::KiCadVersion) -> Self {
+        Self {
+            major: value.major,
+            minor: value.minor,
+            patch: value.patch,
+            full: (&value.full_version).into(),
+        }
     }
 }
 
@@ -209,9 +243,9 @@ impl KiCad {
         }
     }
 
-    pub fn get_version(&self) -> KiCadResult<String> {
+    pub fn get_version(&self) -> KiCadResult<KiCadVersion> {
         let reply: GetVersionResponse = self.send_request(GetVersion::new())?;
-        Ok(reply.version.full_version.clone())
+        Ok(reply.version.get_or_default().clone().into())
     }
 
     pub fn get_open_documents(
