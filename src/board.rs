@@ -72,7 +72,9 @@ impl Board<'_> {
     ) -> KiCadResult<Vec<ItemCreationResult>> {
         let mut message = CreateItems::new();
         message.header = Some(self.create_item_header()).into();
-        message.items.extend(items.iter().map(|t| t.pack()));
+        message
+            .items
+            .extend(items.iter().map(GenericBoardItem::pack));
 
         let reply = self.kicad.send_request::<_, CreateItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
@@ -80,7 +82,7 @@ impl Board<'_> {
         Ok(reply.created_items)
     }
 
-    pub fn get_items(&self, types: &[KiCadObjectType]) -> KiCadResult<Vec<BoardItem>> {
+    pub fn items(&self, types: &[KiCadObjectType]) -> KiCadResult<Vec<BoardItem>> {
         let mut message = GetItems::new();
         message.header = Some(self.create_item_header()).into();
         message
@@ -90,25 +92,21 @@ impl Board<'_> {
         let reply = self.kicad.send_request::<_, GetItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
 
-        let mut items: Vec<BoardItem> = vec![];
-
-        for item in reply.items {
-            items.push(Self::unpack_any(&item)?)
-        }
-
-        Ok(items)
+        reply.items.iter().map(Self::unpack_any).collect()
     }
 
     // TODO: if we want this to match the old bindings, this should return
     // an enum of { Track, ArcTrack, Via } - should create a trait for the
     // shared properties between them?
-    pub fn get_tracks(&self) -> KiCadResult<Vec<Track>> {
+    pub fn tracks(&self) -> KiCadResult<Vec<Track>> {
         // TODO: lots of copying here?
         Ok(self
-            .get_items(&[KiCadObjectType::KOT_PCB_TRACE])?
+            .items(&[KiCadObjectType::KOT_PCB_TRACE])?
             .into_iter()
-            .filter(|i| matches!(i, BoardItem::Track(_)))
-            .map(|i| i.into_track().unwrap())
+            .filter_map(|item| match item {
+                BoardItem::Track(track) => Some(track),
+                _ => None,
+            })
             .collect())
     }
 

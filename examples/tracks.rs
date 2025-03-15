@@ -26,7 +26,7 @@ fn main() {
 
     let kicad = KiCad::new(KiCadConnectionConfig::default()).expect("KiCad not running");
     let board = kicad.get_open_board().expect("no board is open");
-    let mut tracks = board.get_tracks().unwrap();
+    let mut tracks = board.tracks().unwrap();
 
     for track in &mut tracks {
         track.set_start((
