@@ -114,7 +114,7 @@ impl Board<'_> {
 
     pub fn update_items(
         &self,
-        items: &Vec<impl GenericBoardItem>,
+        items: &[impl GenericBoardItem],
     ) -> KiCadResult<Vec<ItemUpdateResult>> {
         let mut message = UpdateItems::new();
         message.header = Some(self.create_item_header()).into();
@@ -127,7 +127,7 @@ impl Board<'_> {
 
     pub fn delete_items(
         &self,
-        items: &Vec<impl GenericBoardItem>,
+        items: &[impl GenericBoardItem],
     ) -> KiCadResult<Vec<ItemDeletionResult>> {
         let mut message = DeleteItems::new();
         message.header = Some(self.create_item_header()).into();
@@ -168,7 +168,7 @@ pub trait GenericBoardItem {
     fn pack(&self) -> Any;
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Track(board_types::Track);
 
 impl Track {
@@ -227,7 +227,7 @@ impl GenericBoardItem for Track {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct ArcTrack(board_types::Arc);
 
 impl ArcTrack {
@@ -300,7 +300,7 @@ impl GenericBoardItem for ArcTrack {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Via(board_types::Via);
 
 impl Via {
