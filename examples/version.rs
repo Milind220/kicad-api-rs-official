@@ -18,6 +18,8 @@
 use kicad::{KiCad, KiCadConnectionConfig};
 
 fn main() {
+    println!("kicad-rs api version {}", kicad::API_VERSION);
+
     let k = KiCad::new(KiCadConnectionConfig {
         client_name: String::from("version-example"),
         ..Default::default()

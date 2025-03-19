@@ -37,6 +37,8 @@ extern crate quick_error;
 pub mod board;
 mod protos;
 
+mod api_version;
+
 use crate::board::Board;
 use crate::protos::base_commands::*;
 use crate::protos::base_types::DocumentSpecifier;
@@ -45,6 +47,8 @@ use crate::protos::envelope::*;
 
 pub use crate::protos::base_types::DocumentType;
 pub use crate::protos::board_types::BoardLayer;
+
+pub use api_version::*;
 
 quick_error! {
     #[derive(Debug)]

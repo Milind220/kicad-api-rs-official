@@ -11,10 +11,12 @@ categories = ["api-bindings", "science"]
 keywords = ["kicad"]
 include = [
     "kicad/api/proto",
+    "kicad/cmake/KiCadVersion.cmake",
     "**/*.rs",
     "Cargo.toml",
     "LICENSE"
 ]
+build = "build/build.rs"
 
 [lib]
 name = "kicad"
@@ -35,6 +37,8 @@ protobuf-codegen = "3.7.1"
 quote = "1.0.35"
 syn = "2.0.48"
 walkdir = "2.4.0"
+regex = "1.11"
+git2 = "0.20.0"
 
 [dev-dependencies]
 licensesnip = "1.6.0"

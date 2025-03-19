@@ -18,8 +18,8 @@
 use std::path::{Path, PathBuf};
 use walkdir::{DirEntry, WalkDir};
 
-fn main() {
-    println!("cargo:rerun-if-changed=kicad/api/proto");
+pub fn generate_protobuf_bindings() {
+    println!("cargo::rerun-if-changed=kicad/api/proto");
 
     let api_path = PathBuf::from("kicad/api/proto");
 
