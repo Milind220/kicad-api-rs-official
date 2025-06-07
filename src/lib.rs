@@ -26,7 +26,7 @@ use nng::{Protocol, Socket};
 use num_traits::{FromPrimitive, Num, ToPrimitive};
 use protobuf::well_known_types::any::Any;
 use protobuf::{EnumOrUnknown, Message, MessageFull};
-use rand::distributions::{Alphanumeric, DistString};
+use rand::distr::{Alphanumeric, SampleString};
 use std::cell::RefCell;
 use std::env;
 use std::fmt::Display;
@@ -180,7 +180,7 @@ impl Default for KiCadConnectionConfig {
             _ => String::from("ipc:///tmp/kicad/api.sock"),
         };
 
-        let mut client_name: String = Alphanumeric.sample_string(&mut rand::thread_rng(), 8);
+        let mut client_name: String = Alphanumeric.sample_string(&mut rand::rng(), 8);
         client_name.insert_str(0, "anonymous-");
 
         Self {

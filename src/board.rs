@@ -37,14 +37,14 @@ impl Board<'_> {
     fn unpack_any(any: &Any) -> KiCadResult<BoardItem> {
         match any.type_url.as_str() {
             "type.googleapis.com/kiapi.board.types.Track" => Ok(BoardItem::Track(Track(
-                Any::unpack::<board_types::Track>(&any)?.unwrap(),
+                Any::unpack::<board_types::Track>(any)?.unwrap(),
             ))),
             "type.googleapis.com/kiapi.board.types.Arc" => Ok(BoardItem::ArcTrack(ArcTrack(
-                Any::unpack::<board_types::Arc>(&any)?.unwrap(),
+                Any::unpack::<board_types::Arc>(any)?.unwrap(),
             ))),
             "type.googleapis.com/kiapi.board.types.Via" => {
                 Ok(BoardItem::Via(Via(
-                    Any::unpack::<board_types::Via>(&any)?.unwrap()
+                    Any::unpack::<board_types::Via>(any)?.unwrap()
                 )))
             }
             _ => Err(KiCadError::ApiError(format!(
@@ -77,7 +77,7 @@ impl Board<'_> {
         message.header = Some(self.create_item_header()).into();
         message
             .types
-            .extend(types.iter().map(|t| EnumOrUnknown::new(t.clone())));
+            .extend(types.iter().map(|t| EnumOrUnknown::new(*t)));
 
         let reply = self.kicad.send_request::<_, GetItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
