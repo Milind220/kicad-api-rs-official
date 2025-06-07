@@ -24,7 +24,7 @@ pub fn generate_protobuf_bindings() {
     let api_path = PathBuf::from("kicad/api/proto");
 
     if !api_path.exists() || !api_path.is_dir() {
-        println!("The KiCad API input files are not present. Try running `git submodule init`.");
+        println!("The KiCad API input files are not present. Try running `git submodule init --update --recursive`.");
         std::process::exit(1);
     }
 

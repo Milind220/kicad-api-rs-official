@@ -39,6 +39,8 @@ welcome.
 
 ## Developing
 
+Initialize the `kicad` submodule by running `git submodule update --init --recursive`.
+
 Install `pre-commit` using `pip` or your preferred method.  Then run `pre-commit install` to add
 the pre-commit hooks to your working directory.
 
