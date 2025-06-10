@@ -58,6 +58,14 @@ impl Board<'_> {
         self.doc.board_filename()
     }
 
+    pub fn project_name(&self) -> Option<&str> {
+        self.doc.project.as_ref().map(|p| p.name.as_str())
+    }
+
+    pub fn project_path(&self) -> Option<&str> {
+        self.doc.project.as_ref().map(|p| p.path.as_str())
+    }
+
     pub fn create_items(
         &self,
         items: Vec<impl GenericBoardItem>,

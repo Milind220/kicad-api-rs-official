@@ -46,6 +46,7 @@ pub fn generate_protobuf_bindings() {
 
     protobuf_codegen::Codegen::new()
         .protoc()
+        .protoc_extra_arg("--experimental_allow_proto3_optional")
         .include(Path::new("kicad/api/proto"))
         .inputs(&protos)
         .cargo_out_dir("proto")
