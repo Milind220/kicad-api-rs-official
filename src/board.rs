@@ -15,6 +15,8 @@
 // You should have received a copy of the GNU General Public License along
 // with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+use std::vec::IntoIter;
+
 use enum_as_inner::EnumAsInner;
 use protobuf::{well_known_types::any::Any, EnumOrUnknown};
 
@@ -82,7 +84,8 @@ impl Board<'_> {
         Ok(reply.created_items)
     }
 
-    pub fn items(&self, types: &[KiCadObjectType]) -> KiCadResult<Vec<BoardItem>> {
+    /// Return an Iterator over all the items with the specified [`ObjectType`][KiCadObjectType]
+    pub fn items(&self, types: &[KiCadObjectType]) -> KiCadResult<Items> {
         let mut message = GetItems::new();
         message.header = Some(self.create_item_header()).into();
         message
@@ -92,22 +95,18 @@ impl Board<'_> {
         let reply = self.kicad.send_request::<_, GetItemsResponse>(message)?;
         self.check_item_request_status(&reply.status)?;
 
-        reply.items.iter().map(Self::unpack_any).collect()
+        // The collecting is required to check if there were any errors while unpacking
+        let items: KiCadResult<Vec<_>> = reply.items.iter().map(Self::unpack_any).collect();
+        Ok(Items {
+            iter: items?.into_iter(),
+        })
     }
 
     // TODO: if we want this to match the old bindings, this should return
     // an enum of { Track, ArcTrack, Via } - should create a trait for the
     // shared properties between them?
-    pub fn tracks(&self) -> KiCadResult<Vec<Track>> {
-        // TODO: lots of copying here?
-        Ok(self
-            .items(&[KiCadObjectType::KOT_PCB_TRACE])?
-            .into_iter()
-            .filter_map(|item| match item {
-                BoardItem::Track(track) => Some(track),
-                _ => None,
-            })
-            .collect())
+    pub fn tracks(&self) -> KiCadResult<Tracks> {
+        Ok(self.items(&[KiCadObjectType::KOT_PCB_TRACE])?.tracks())
     }
 
     pub fn update_items(
@@ -336,5 +335,58 @@ impl GenericBoardItem for Via {
 
     fn pack(&self) -> Any {
         Any::pack(&self.0).unwrap_or_default()
+    }
+}
+
+/// Immutable [`BoardItem`] iterator.
+///
+/// This struct id created by the [`items`][Board.items] method on [`Board`]
+#[derive(Debug)]
+pub struct Items {
+    iter: IntoIter<BoardItem>,
+}
+
+impl Items {
+    /// Return only the Track Items
+    pub fn tracks(self) -> Tracks {
+        Tracks::new(self)
+    }
+}
+
+impl Iterator for Items {
+    type Item = BoardItem;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.iter.next()
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.iter.size_hint()
+    }
+}
+
+#[derive(Debug)]
+pub struct Tracks {
+    iter: Items,
+}
+
+impl Tracks {
+    pub(crate) fn new(items: Items) -> Self {
+        Tracks { iter: items }
+    }
+}
+
+impl Iterator for Tracks {
+    type Item = Track;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        for item in self.iter.by_ref() {
+            if let BoardItem::Track(pad) = item {
+                return Some(pad);
+            }
+        }
+        None
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        (0, self.iter.size_hint().1)
     }
 }
